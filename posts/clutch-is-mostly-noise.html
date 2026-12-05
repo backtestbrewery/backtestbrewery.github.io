@@ -1,0 +1,1714 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clutch Is Mostly Noise · Backtest Brewery</title>
+  <meta name="description" content="How we priced pressure in T20 cricket ball by ball, separated skill from luck with shrinkage, and found that clutch doesn&#x27;t repeat but quality under pressure does." />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-94T1HV61JS"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-94T1HV61JS');
+  </script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7626712205540161"
+     crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Source+Code+Pro:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script>
+    (function(){
+      var t;
+      try { t = localStorage.getItem('bb-theme'); } catch (e) {}
+      if (!t) { t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+  <style>
+    * { box-sizing:border-box; margin:0; padding:0; }
+    html { font-size:19px; }
+    body {
+      background:#fbfaf7; color:#34322e;
+      font-family:'EB Garamond', Georgia, 'Times New Roman', serif;
+      line-height:1.7; -webkit-font-smoothing:antialiased;
+      transition:background 0.2s ease, color 0.2s ease;
+    }
+    .page { max-width:760px; margin:0 auto; padding:2.2rem 1.4rem 5rem; }
+
+    /* top bar */
+    .journal-bar {
+      display:flex; justify-content:space-between; align-items:center;
+      padding-bottom:1rem; border-bottom:1px solid #dcd8cf; margin-bottom:3rem;
+      font-family:'Source Code Pro', monospace; font-size:0.66rem; letter-spacing:0.06em;
+    }
+    .back-link, .nav-link { color:#77736b; text-decoration:none; }
+    .back-link:hover, .nav-link:hover { color:#1b1a18; }
+    .bar-right { display:flex; align-items:center; gap:1.2rem; }
+    #theme-toggle {
+      background:none; border:1px solid #dcd8cf; color:#77736b;
+      font-family:'Source Code Pro', monospace; font-size:0.62rem; letter-spacing:0.06em;
+      padding:0.25rem 0.6rem; cursor:pointer; display:flex; gap:0.4rem; align-items:center;
+    }
+    #theme-toggle:hover { color:#1b1a18; border-color:#1b1a18; }
+    #theme-toggle:focus-visible, a:focus-visible { outline:2px solid #a3322b; outline-offset:2px; }
+
+    /* header */
+    .post-header { margin-bottom:2.6rem; }
+    .post-label {
+      font-family:'Source Code Pro', monospace; font-size:0.62rem; letter-spacing:0.12em;
+      text-transform:uppercase; color:#a3322b; margin-bottom:0.8rem;
+    }
+    .post-title {
+      font-size:2.5rem; line-height:1.15; font-weight:500; color:#1b1a18;
+      letter-spacing:-0.01em; margin-bottom:1rem;
+    }
+    .post-meta {
+      display:flex; flex-wrap:wrap; align-items:center; gap:0.6rem;
+      font-family:'Source Code Pro', monospace; font-size:0.62rem; color:#77736b;
+      letter-spacing:0.04em;
+    }
+    .meta-dot { width:3px; height:3px; border-radius:50%; background:#77736b; display:inline-block; }
+
+    /* body */
+    .post-body p { margin-bottom:1.25rem; }
+    .post-body h2 {
+      font-size:1.45rem; font-weight:500; color:#1b1a18; line-height:1.3;
+      margin:3rem 0 1.1rem;
+    }
+    .post-body h2 .sec {
+      font-family:'Source Code Pro', monospace; font-size:0.7rem; color:#a3322b;
+      letter-spacing:0.08em; margin-right:0.7rem; vertical-align:middle;
+    }
+    .post-body strong { color:#1b1a18; font-weight:600; }
+    .post-body em { font-style:italic; }
+    .post-body a { color:#1b1a18; text-decoration:underline; text-decoration-color:#dcd8cf; text-underline-offset:3px; }
+    .post-body a:hover { text-decoration-color:#a3322b; }
+    .post-body ul, .post-body ol { margin:0 0 1.25rem 1.3rem; }
+    .post-body li { margin-bottom:0.45rem; padding-left:0.2rem; }
+
+    /* hero image */
+    .post-hero { margin:0 0 2.8rem; }
+    .post-hero img {
+      display:block; width:100%; height:auto; aspect-ratio:16 / 9; object-fit:cover;
+      border:1px solid #dcd8cf; background:#f2f0ea;
+    }
+
+    /* inline maths */
+    .m .katex { font-size:1.02em; }
+
+    /* display equations, rendered by KaTeX */
+    .eq {
+      display:grid; grid-template-columns:2.6rem minmax(0, 1fr) 2.6rem;
+      align-items:center; margin:1.7rem 0;
+    }
+    .eq-tex {
+      grid-column:2; text-align:center; overflow-x:auto; overflow-y:hidden;
+      padding:0.25rem 0; color:#1b1a18;
+    }
+    .eq-tex .katex-display { margin:0; }
+    .eq-tex .katex { font-size:1.12em; }
+    .eq-num {
+      grid-column:3; text-align:right; color:#1b1a18;
+      font-family:'KaTeX_Main', 'EB Garamond', Georgia, serif; font-size:1rem;
+    }
+    .eq-note {
+      font-size:0.86rem; color:#77736b; text-align:center; line-height:1.55;
+      max-width:34rem; margin:-0.7rem auto 1.9rem;
+    }
+
+    /* tables */
+    .table-wrap { overflow-x:auto; margin:1.6rem 0 1.9rem; }
+    table { width:100%; border-collapse:collapse; font-size:0.92rem; }
+    th {
+      font-family:'Source Code Pro', monospace; font-size:0.6rem; font-weight:500;
+      letter-spacing:0.08em; text-transform:uppercase; color:#77736b;
+      text-align:left; padding:0.55rem 0.7rem; border-bottom:1px solid #1b1a18;
+    }
+    td { padding:0.5rem 0.7rem; border-bottom:1px solid #dcd8cf; color:#34322e; }
+    td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+
+    /* callout */
+    .callout {
+      border-left:2px solid #dcd8cf;
+      padding:0.8rem 1.2rem; margin:1.8rem 0;
+      background:#f2f0ea;
+    }
+    .callout p { margin-bottom:0; font-size:0.92rem; }
+    .callout-label {
+      font-family:'Source Code Pro', monospace; font-size:0.58rem;
+      letter-spacing:0.12em; text-transform:uppercase; color:#77736b;
+      margin-bottom:0.4rem;
+    }
+    .callout.highlight { border-left-color:#1b1a18; }
+
+    /* figure */
+    .figure { margin:2rem 0 2.2rem; }
+    .figure svg { display:block; width:100%; height:auto; }
+    .fig-cap {
+      font-size:0.86rem; color:#77736b; text-align:center; line-height:1.55;
+      max-width:36rem; margin:0.6rem auto 0;
+    }
+    .ch-grid { stroke:#e6e3db; stroke-width:1; }
+    .ch-ref { stroke:#b9b5ab; stroke-width:1.2; stroke-dasharray:6 4; }
+    .ch-axis { stroke:#77736b; stroke-width:1; }
+    .ch-mark { stroke:#b9b5ab; stroke-width:1; stroke-dasharray:3 4; }
+    .ch-txt { fill:#77736b; font-family:'Source Code Pro', monospace; font-size:12px; }
+    .ch-shade { fill:#f2f0ea; }
+    .ch-on { stroke:#a3322b; stroke-width:2.5; }
+    .ch-cc { stroke:#1b1a18; stroke-width:1.6; }
+    .ch-id { stroke:#9a968c; stroke-width:1.8; }
+    .ch-f-on { fill:#a3322b; }
+    .ch-f-id { fill:#bdb9af; }
+    .ch-f-cc { fill:#1b1a18; }
+    .ch-on-t { fill:#a3322b; font-family:'EB Garamond', Georgia, serif; font-size:16px; }
+    .ch-cc-t { fill:#1b1a18; font-family:'EB Garamond', Georgia, serif; font-size:16px; }
+    .ch-id-t { fill:#77736b; font-family:'EB Garamond', Georgia, serif; font-size:16px; }
+
+    /* references */
+    .refs { font-size:0.86rem; color:#77736b; margin-top:0.4rem; }
+    .refs li { margin-bottom:0.35rem; }
+    .refs a { color:#77736b; }
+    .appendix-head { margin-top:4rem; padding-top:1.4rem; border-top:1px solid #dcd8cf; }
+
+    /* dark theme */
+    html[data-theme="dark"] body { background:#141413; color:#cfccc4; }
+    html[data-theme="dark"] .journal-bar { border-bottom-color:#34322e; }
+    html[data-theme="dark"] .back-link, html[data-theme="dark"] .nav-link { color:#8f8b82; }
+    html[data-theme="dark"] .back-link:hover, html[data-theme="dark"] .nav-link:hover { color:#ecebe6; }
+    html[data-theme="dark"] #theme-toggle { border-color:#34322e; color:#8f8b82; }
+    html[data-theme="dark"] #theme-toggle:hover { color:#ecebe6; border-color:#ecebe6; }
+    html[data-theme="dark"] .post-label, html[data-theme="dark"] .post-body h2 .sec { color:#d86b62; }
+    html[data-theme="dark"] .post-title, html[data-theme="dark"] .post-body h2, html[data-theme="dark"] .post-body strong { color:#ecebe6; }
+    html[data-theme="dark"] .post-meta { color:#8f8b82; }
+    html[data-theme="dark"] .meta-dot { background:#8f8b82; }
+    html[data-theme="dark"] .post-body a { color:#ecebe6; text-decoration-color:#34322e; }
+    html[data-theme="dark"] .post-body a:hover { text-decoration-color:#d86b62; }
+    html[data-theme="dark"] .eq-tex, html[data-theme="dark"] .eq-num { color:#ecebe6; }
+    html[data-theme="dark"] .eq-note, html[data-theme="dark"] .fig-cap { color:#8f8b82; }
+    html[data-theme="dark"] th { color:#8f8b82; border-bottom-color:#ecebe6; }
+    html[data-theme="dark"] td { color:#cfccc4; border-bottom-color:#34322e; }
+    html[data-theme="dark"] .callout { background:#1d1c1a; border-left-color:#34322e; }
+    html[data-theme="dark"] .callout.highlight { border-left-color:#ecebe6; }
+    html[data-theme="dark"] .callout-label { color:#8f8b82; }
+    html[data-theme="dark"] .ch-grid { stroke:#2a2926; }
+    html[data-theme="dark"] .ch-ref, html[data-theme="dark"] .ch-mark { stroke:#55524c; }
+    html[data-theme="dark"] .ch-axis { stroke:#8f8b82; }
+    html[data-theme="dark"] .ch-txt { fill:#8f8b82; }
+    html[data-theme="dark"] .ch-shade { fill:#1d1c1a; }
+    html[data-theme="dark"] .ch-on { stroke:#d86b62; }
+    html[data-theme="dark"] .ch-cc { stroke:#ecebe6; }
+    html[data-theme="dark"] .ch-id { stroke:#6f6b64; }
+    html[data-theme="dark"] .ch-f-on { fill:#d86b62; }
+    html[data-theme="dark"] .ch-f-id { fill:#6f6b64; }
+    html[data-theme="dark"] .ch-f-cc { fill:#ecebe6; }
+    html[data-theme="dark"] .ch-on-t { fill:#d86b62; }
+    html[data-theme="dark"] .ch-cc-t { fill:#ecebe6; }
+    html[data-theme="dark"] .ch-id-t { fill:#8f8b82; }
+    html[data-theme="dark"] .refs, html[data-theme="dark"] .refs a { color:#8f8b82; }
+    html[data-theme="dark"] .appendix-head { border-top-color:#34322e; }
+
+    @media (max-width:640px) {
+      html { font-size:17px; }
+      .journal-bar { flex-wrap:wrap; gap:0.6rem; }
+      .post-title { font-size:2rem; }
+      th, td { padding:0.45rem 0.5rem; font-size:0.82rem; }
+      .eq { grid-template-columns:0 minmax(0, 1fr) 2.2rem; }
+      .eq-tex .katex { font-size:1em; }
+      .eq-num { font-size:0.9rem; }
+      .ch-txt { font-size:14px; }
+      .ch-on-t, .ch-cc-t, .ch-id-t { font-size:18px; }
+    }
+  
+    /* series navigation */
+    .series { border:1px solid #dcd8cf; padding:1rem 1.25rem 0.8rem; margin:2.2rem 0 2.6rem; }
+    .series-label {
+      font-family:'Source Code Pro', monospace; font-size:0.58rem; letter-spacing:0.12em;
+      text-transform:uppercase; color:#77736b; margin-bottom:0.55rem;
+    }
+    .post-body .series ol { margin:0 0 0 1.3rem; }
+    .post-body .series li { font-size:0.95rem; color:#77736b; margin-bottom:0.25rem; }
+    .post-body .series li.current { color:#1b1a18; }
+    .post-body .series li.current::after {
+      content:'you are here'; font-family:'Source Code Pro', monospace; font-size:0.55rem;
+      letter-spacing:0.08em; text-transform:uppercase; color:#a3322b; margin-left:0.6rem;
+    }
+    .post-body .series .soon {
+      font-family:'Source Code Pro', monospace; font-size:0.55rem; letter-spacing:0.08em;
+      text-transform:uppercase; margin-left:0.6rem;
+    }
+
+    /* hover layer on charts */
+    .figure { position:relative; }
+    .hover-x { stroke:#b9b5ab; stroke-width:1; }
+    .hover-dot { stroke:#fbfaf7; stroke-width:2; }
+    .tip {
+      position:absolute; pointer-events:none; opacity:0; z-index:3;
+      background:#fbfaf7; border:1px solid #dcd8cf; padding:0.45rem 0.65rem;
+      font-family:'Source Code Pro', monospace; font-size:0.6rem; line-height:1.6;
+      color:#34322e; white-space:nowrap; box-shadow:0 2px 10px rgba(27,26,24,0.06);
+      transition:opacity 0.12s ease;
+    }
+    .tip .tl { color:#77736b; }
+    .tip .sw { display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:0.45rem; vertical-align:1px; }
+    .sw.ch-f-on { background:#a3322b; } .sw.ch-f-cc { background:#1b1a18; } .sw.ch-f-id { background:#9a968c; }
+    .fig-hint {
+      font-family:'Source Code Pro', monospace; font-size:0.55rem; letter-spacing:0.08em;
+      text-transform:uppercase; color:#b9b5ab; text-align:right; margin:0 0 0.3rem;
+    }
+
+    /* interactive widget */
+    .widget { border:1px solid #dcd8cf; background:#f2f0ea; padding:1.1rem 1.25rem 1rem; margin:1.9rem 0 2.2rem; }
+    .widget-label {
+      font-family:'Source Code Pro', monospace; font-size:0.58rem; letter-spacing:0.12em;
+      text-transform:uppercase; color:#77736b; margin-bottom:0.8rem;
+    }
+    .slider-row { display:flex; align-items:center; gap:0.9rem; margin-bottom:0.6rem; }
+    .slider-row label { font-family:'Source Code Pro', monospace; font-size:0.62rem; color:#77736b; white-space:nowrap; }
+    .slider-row input[type=range] { flex:1; accent-color:#a3322b; min-width:0; }
+    .slider-row output { font-family:'Source Code Pro', monospace; font-size:0.75rem; color:#1b1a18; min-width:3rem; text-align:right; }
+    .widget svg { display:block; width:100%; height:auto; }
+    .readouts { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:0.8rem; margin-top:0.7rem; }
+    .ro-label { display:block; font-family:'Source Code Pro', monospace; font-size:0.55rem; letter-spacing:0.08em; text-transform:uppercase; color:#77736b; }
+    .ro-num { display:block; font-size:1.45rem; color:#1b1a18; line-height:1.25; font-variant-numeric:tabular-nums; }
+    .ro-num.neg { color:#a3322b; }
+
+    /* takeaways */
+    .post-body ol.takeaways li { margin-bottom:0.55rem; }
+
+    html[data-theme="dark"] .series { border-color:#34322e; }
+    html[data-theme="dark"] .series-label, html[data-theme="dark"] .post-body .series li { color:#8f8b82; }
+    html[data-theme="dark"] .post-body .series li.current { color:#ecebe6; }
+    html[data-theme="dark"] .post-body .series li.current::after { color:#d86b62; }
+    html[data-theme="dark"] .hover-x { stroke:#55524c; }
+    html[data-theme="dark"] .hover-dot { stroke:#141413; }
+    html[data-theme="dark"] .tip { background:#1d1c1a; border-color:#34322e; color:#cfccc4; box-shadow:none; }
+    html[data-theme="dark"] .tip .tl { color:#8f8b82; }
+    html[data-theme="dark"] .sw.ch-f-on { background:#d86b62; }
+    html[data-theme="dark"] .sw.ch-f-cc { background:#ecebe6; }
+    html[data-theme="dark"] .sw.ch-f-id { background:#6f6b64; }
+    html[data-theme="dark"] .fig-hint { color:#55524c; }
+    html[data-theme="dark"] .widget { background:#1d1c1a; border-color:#34322e; }
+    html[data-theme="dark"] .widget-label, html[data-theme="dark"] .slider-row label, html[data-theme="dark"] .ro-label { color:#8f8b82; }
+    html[data-theme="dark"] .slider-row output, html[data-theme="dark"] .ro-num { color:#ecebe6; }
+    html[data-theme="dark"] .ro-num.neg { color:#d86b62; }
+    html[data-theme="dark"] .slider-row input[type=range] { accent-color:#d86b62; }
+
+    @media (max-width:640px) {
+      .readouts { gap:0.5rem; }
+      .ro-num { font-size:1.15rem; }
+      .tip { font-size:0.58rem; }
+      .fig-hint { display:none; }
+    }
+
+  
+    /* ---- report additions (shared with More Than A Hack) ---- */
+    .overview { margin:0 0 1.4rem; }
+    .overview-label {
+      font-family:'Source Code Pro', monospace; font-size:0.6rem; letter-spacing:0.12em;
+      text-transform:uppercase; color:#a3322b; margin-bottom:0.7rem;
+    }
+    .post-body p.lede { font-size:1.34rem; line-height:1.5; color:#1b1a18; margin-bottom:0.85rem; }
+    .glance {
+      display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:1.2rem 1rem;
+      margin:1.8rem 0 2.6rem; padding:1.3rem 0 1.2rem;
+      border-top:1px solid #1b1a18; border-bottom:1px solid #dcd8cf;
+    }
+    .g-num { display:block; font-size:1.75rem; line-height:1.1; color:#1b1a18; font-variant-numeric:tabular-nums; }
+    .g-lab {
+      display:block; margin-top:0.3rem; font-family:'Source Code Pro', monospace; font-size:0.54rem;
+      letter-spacing:0.08em; text-transform:uppercase; color:#77736b; line-height:1.5;
+    }
+    .f-t { fill:#77736b; font-family:'Source Code Pro', monospace; font-size:12px; }
+    .f-small { font-size:11px; }
+    .f-red { fill:#a3322b; }
+    .f-cap { letter-spacing:0.06em; }
+    .f-l { fill:#1b1a18; font-family:'EB Garamond', Georgia, serif; font-size:16px; }
+    .f-lm { fill:#77736b; font-family:'EB Garamond', Georgia, serif; font-size:16px; }
+    .ch-box { fill:#f2f0ea; stroke:#dcd8cf; stroke-width:1; }
+    .ch-box-on { fill:#f2f0ea; stroke:#a3322b; stroke-width:1.6; }
+    .ch-flow { stroke:#9a968c; stroke-width:1.3; }
+    .ch-arrow { fill:#9a968c; }
+    .ch-ring { fill:none; stroke:#1b1a18; stroke-width:1.4; }
+    .s-h { fill:#a3322b; } .s-a { fill:#1b1a18; } .s-d { fill:#dcd8cf; }
+    .post-body ol:not(.takeaways):not(.refs) li { margin-bottom:0.6rem; }
+
+    html[data-theme="dark"] .overview-label { color:#d86b62; }
+    html[data-theme="dark"] .post-body p.lede, html[data-theme="dark"] .g-num { color:#ecebe6; }
+    html[data-theme="dark"] .glance { border-top-color:#ecebe6; border-bottom-color:#34322e; }
+    html[data-theme="dark"] .g-lab { color:#8f8b82; }
+    html[data-theme="dark"] .f-t, html[data-theme="dark"] .f-lm { fill:#8f8b82; }
+    html[data-theme="dark"] .f-red { fill:#d86b62; }
+    html[data-theme="dark"] .f-l { fill:#ecebe6; }
+    html[data-theme="dark"] .ch-box { fill:#1d1c1a; stroke:#34322e; }
+    html[data-theme="dark"] .ch-box-on { fill:#1d1c1a; stroke:#d86b62; }
+    html[data-theme="dark"] .ch-flow { stroke:#6f6b64; }
+    html[data-theme="dark"] .ch-arrow { fill:#6f6b64; }
+    html[data-theme="dark"] .ch-ring { stroke:#ecebe6; }
+    html[data-theme="dark"] .s-h { fill:#d86b62; }
+    html[data-theme="dark"] .s-a { fill:#ecebe6; }
+    html[data-theme="dark"] .s-d { fill:#3a3834; }
+
+    @media (max-width:640px) {
+      .post-body p.lede { font-size:1.18rem; }
+      .glance { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+      .g-num { font-size:1.5rem; }
+      .f-t { font-size:13.5px; }
+      .f-small { font-size:12px; }
+      .f-l, .f-lm { font-size:17px; }
+    }
+
+    /* ---- Clutch Is Mostly Noise additions ---- */
+    .post-body code { font-family:'Source Code Pro', monospace; font-size:0.8em; }
+    .post-body pre {
+      background:#f2f0ea; border:1px solid #dcd8cf;
+      padding:1.1rem 1.3rem; overflow-x:auto; margin:1.5rem 0 1.9rem;
+    }
+    .post-body pre code { font-size:0.72rem; line-height:1.65; color:#1b1a18; }
+    .pre-lang {
+      display:block; margin-bottom:0.6rem; font-family:'Source Code Pro', monospace; font-size:0.55rem;
+      letter-spacing:0.12em; text-transform:uppercase; color:#77736b;
+    }
+    .f-ink { fill:#1b1a18; font-family:'Source Code Pro', monospace; font-size:12px; }
+    .f-inv { fill:#fbfaf7; font-family:'Source Code Pro', monospace; font-size:12px; }
+    .ch-cell { fill:#a3322b; }
+    .ch-cell-0 { fill:none; stroke:#e6e3db; stroke-width:1; }
+    .fig-switch { display:flex; gap:0.5rem; margin:0 0 0.5rem; }
+    .fig-switch button {
+      background:none; border:1px solid #dcd8cf; color:#77736b; cursor:pointer;
+      font-family:'Source Code Pro', monospace; font-size:0.6rem; letter-spacing:0.06em; padding:0.25rem 0.7rem;
+    }
+    .fig-switch button:hover { color:#1b1a18; border-color:#1b1a18; }
+    .fig-switch button[aria-pressed="true"] { color:#1b1a18; border-color:#1b1a18; }
+    .fig-switch button:focus-visible { outline:2px solid #a3322b; outline-offset:2px; }
+    td.pl { white-space:nowrap; }
+    td.pl .who {
+      display:block; font-family:'Source Code Pro', monospace; font-size:0.56rem; letter-spacing:0.04em;
+      color:#77736b; line-height:1.4;
+    }
+    .tag-m {
+      font-family:'Source Code Pro', monospace; font-size:0.52rem; letter-spacing:0.08em;
+      text-transform:uppercase; color:#a3322b; display:block;
+    }
+    table.rank th, table.rank td { padding-left:0.45rem; padding-right:0.45rem; }
+
+    html[data-theme="dark"] .post-body pre { background:#1d1c1a; border-color:#34322e; }
+    html[data-theme="dark"] .post-body pre code { color:#ecebe6; }
+    html[data-theme="dark"] .pre-lang, html[data-theme="dark"] td.pl .who { color:#8f8b82; }
+    html[data-theme="dark"] .f-ink, html[data-theme="dark"] .f-inv { fill:#ecebe6; }
+    html[data-theme="dark"] .ch-cell { fill:#d86b62; }
+    html[data-theme="dark"] .ch-cell-0 { stroke:#2a2926; }
+    html[data-theme="dark"] .fig-switch button { border-color:#34322e; color:#8f8b82; }
+    html[data-theme="dark"] .fig-switch button:hover,
+    html[data-theme="dark"] .fig-switch button[aria-pressed="true"] { color:#ecebe6; border-color:#ecebe6; }
+    html[data-theme="dark"] .tag-m { color:#d86b62; }
+
+    @media (max-width:640px) {
+      .f-ink, .f-inv { font-size:13.5px; }
+      .post-body pre code { font-size:0.66rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <div class="journal-bar">
+    <a href="../index.html" class="back-link">&#8592; Backtest Brewery</a>
+    <div class="bar-right">
+      <a href="../about.html" class="nav-link">About</a>
+      <button id="theme-toggle" aria-label="Toggle theme">
+        <span id="toggle-icon">&#9680;</span>
+        <span id="toggle-label">Dark</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="post-header">
+    <p class="post-label">Sports &middot; Research</p>
+    <h1 class="post-title">Clutch Is Mostly Noise</h1>
+    <div class="post-meta">
+      <span>2026-12-05</span>
+      <span class="meta-dot"></span>
+      <span class="meta-tag">Cricket &middot; Win Probability &middot; Mixed Models &middot; Out of Sample</span>
+      <span class="meta-dot"></span>
+      <span>20 min read</span>
+    </div>
+  </div>
+
+  <div class="post-body">
+<div class="overview">
+<p class="overview-label">The question</p>
+<p class="lede">On 24 March 2025, Delhi Capitals were chasing 210 against Lucknow. Ashutosh Sharma walked in at <strong>65/5</strong> in the 7th over. By the 14th they were 116/6, and our win model gave them <strong>3%</strong>.</p>
+<p class="lede">He finished on 66 not out off 31 balls, and DC won by one wicket with three balls to spare.</p>
+<p class="lede">Commentators call that clutch. A selector has to ask a duller question: if we pay for this player, do we get that again?</p>
+</div>
+<div class="glance">
+<div><span class="g-num">867</span><span class="g-lab">matches, 2022 to 2026</span></div>
+<div><span class="g-num">189,750</span><span class="g-lab">deliveries priced</span></div>
+<div><span class="g-num">20%</span><span class="g-lab">of balls rated high pressure</span></div>
+<div><span class="g-num">41%</span><span class="g-lab">of the win-probability movement</span></div>
+<div><span class="g-num">99.4%</span><span class="g-lab">of pressure balls come in chases</span></div>
+<div><span class="g-num">0.175</span><span class="g-lab">win-model Brier score, out of sample</span></div>
+<div><span class="g-num">0.01</span><span class="g-lab">how well clutch repeats</span></div>
+<div><span class="g-num">0.34</span><span class="g-lab">how well pressure value repeats</span></div>
+</div>
+<p>Here’s that chase ball by ball, the way our model saw it.</p>
+<div class="figure">
+      <p class="fig-hint">hover for values</p>
+<svg viewBox="0 0 640 364" role="img" aria-label="Delhi Capitals win probability through their chase of 210 against Lucknow in IPL 2025, falling to 3 percent at 116 for 6 and finishing in a one-wicket win, with each delivery's pressure index underneath">
+<rect class="ch-shade" x="46.0" y="44.0" width="13.7" height="170.0"/>
+<rect class="ch-shade" x="467.2" y="44.0" width="68.7" height="170.0"/>
+<rect class="ch-shade" x="549.6" y="44.0" width="50.4" height="170.0"/>
+<line class="ch-grid" x1="46.0" x2="600.0" y1="171.5" y2="171.5"/>
+<line class="ch-grid" x1="46.0" x2="600.0" y1="129.0" y2="129.0"/>
+<line class="ch-grid" x1="46.0" x2="600.0" y1="86.5" y2="86.5"/>
+<text class="ch-txt" x="40.0" y="218.0" text-anchor="end">0%</text>
+<text class="ch-txt" x="40.0" y="133.0" text-anchor="end">50%</text>
+<text class="ch-txt" x="40.0" y="48.0" text-anchor="end">100%</text>
+<line class="ch-axis" x1="46.0" x2="600.0" y1="214.0" y2="214.0"/>
+<line class="ch-mark" x1="240.6" x2="240.6" y1="44.0" y2="214.0"/>
+<text class="ch-cc-t" x="246.6" y="58.0" style="font-size:14px">Ashutosh in at 65/5</text>
+<path class="ch-cc" fill="none" style="stroke-width:1.4" d="M48.3,148.2 L52.9,147.5 L57.4,146.8 L62.0,172.1 L66.6,172.7 L71.2,191.8 L75.8,189.1 L80.3,188.8 L84.9,189.3 L89.5,189.9 L94.1,204.6 L98.7,204.4 L103.2,204.8 L107.8,205.1 L112.4,205.5 L117.0,204.1 L121.5,204.1 L126.1,202.5 L130.7,203.0 L135.3,200.1 L139.9,200.1 L144.4,200.8 L149.0,201.5 L153.6,199.7 L158.2,197.6 L162.8,195.2 L167.3,195.3 L171.9,190.8 L176.5,191.9 L181.1,190.9 L185.6,192.0 L190.2,192.1 L194.8,192.2 L199.4,189.1 L204.0,203.2 L208.5,203.2 L213.1,199.8 L217.7,199.8 L222.3,199.8 L226.9,199.7 L231.4,195.5 L236.0,196.3 L240.6,207.8 L245.2,207.7 L249.7,208.1 L254.3,208.0 L258.9,208.0 L263.5,206.6 L268.1,207.0 L272.6,207.5 L277.2,207.8 L281.8,205.3 L286.4,205.3 L291.0,203.3 L295.5,203.9 L300.1,204.5 L304.7,205.1 L309.3,205.1 L313.8,204.4 L318.4,204.4 L323.0,205.1 L327.6,205.7 L332.2,205.7 L336.7,205.8 L341.3,206.5 L345.9,206.5 L350.5,207.2 L355.0,205.5 L359.6,205.7 L364.2,205.8 L368.8,206.0 L373.4,205.3 L377.9,206.2 L382.5,206.4 L387.1,206.6 L391.7,206.9 L396.3,203.3 L400.8,198.4 L405.4,208.8 L410.0,208.9 L414.6,209.0 L419.1,209.1 L423.7,207.5 L428.3,207.7 L432.9,207.8 L437.5,205.9 L442.0,201.2 L446.6,201.4 L451.2,197.8 L455.8,198.0 L460.4,198.3 L464.9,196.8 L469.5,188.1 L474.1,188.3 L478.7,188.6 L483.2,176.8 L487.8,168.1 L492.4,168.3 L497.0,158.2 L501.6,146.8 L506.1,146.9 L510.7,176.3 L515.3,179.3 L519.9,179.3 L524.5,179.5 L529.0,182.9 L533.6,183.5 L538.2,201.9 L542.8,203.9 L547.3,204.4 L551.9,195.1 L556.5,187.2 L561.1,167.4 L565.7,151.2 L570.2,158.1 L574.8,195.2 L579.4,192.0 L584.0,165.0 L588.6,136.1 L593.1,144.2 L597.7,139.3 L600.0,44.0"/>
+<path class="ch-on" fill="none" style="stroke-width:2.2" d="M240.6,207.8 L245.2,207.7"/>
+<path class="ch-on" fill="none" style="stroke-width:2.2" d="M249.7,208.1 L254.3,208.0"/>
+<path class="ch-on" fill="none" style="stroke-width:2.2" d="M258.9,208.0 L263.5,206.6 L268.1,207.0 L272.6,207.5 L277.2,207.8"/>
+<path class="ch-on" fill="none" style="stroke-width:2.2" d="M286.4,205.3 L291.0,203.3 L295.5,203.9 L300.1,204.5 L304.7,205.1"/>
+<path class="ch-on" fill="none" style="stroke-width:2.2" d="M309.3,205.1 L313.8,204.4 L318.4,204.4"/>
+<path class="ch-on" fill="none" style="stroke-width:2.2" d="M336.7,205.8 L341.3,206.5 L345.9,206.5"/>
+<path class="ch-on" fill="none" style="stroke-width:2.2" d="M364.2,205.8 L368.8,206.0"/>
+<path class="ch-on" fill="none" style="stroke-width:2.2" d="M382.5,206.4 L387.1,206.6"/>
+<path class="ch-on" fill="none" style="stroke-width:2.2" d="M410.0,208.9 L414.6,209.0"/>
+<path class="ch-on" fill="none" style="stroke-width:2.2" d="M428.3,207.7 L432.9,207.8"/>
+<path class="ch-on" fill="none" style="stroke-width:2.2" d="M455.8,198.0 L460.4,198.3"/>
+<path class="ch-on" fill="none" style="stroke-width:2.2" d="M474.1,188.3 L478.7,188.6 L483.2,176.8 L487.8,168.1 L492.4,168.3"/>
+<path class="ch-on" fill="none" style="stroke-width:2.2" d="M519.9,179.3 L524.5,179.5"/>
+<path class="ch-on" fill="none" style="stroke-width:2.2" d="M547.3,204.4 L551.9,195.1 L556.5,187.2 L561.1,167.4"/>
+<path class="ch-on" fill="none" style="stroke-width:2.2" d="M574.8,195.2 L579.4,192.0 L584.0,165.0 L588.6,136.1"/>
+<path class="ch-on" fill="none" style="stroke-width:2.2" d="M597.7,139.3 L600.0,44.0"/>
+<circle class="ch-f-on" cx="419.1" cy="209.1" r="4"/>
+<text class="ch-on-t" x="419.1" y="183.1" text-anchor="middle" style="font-size:14px">3% at 116/6</text>
+<circle class="ch-f-cc" cx="600.0" cy="44.0" r="3.5"/>
+<text class="ch-cc-t" x="592.0" y="48.0" text-anchor="end" style="font-size:14px">won by one wicket</text>
+<text class="f-t" x="57.4" y="232.0" text-anchor="middle">&#215;<title>Wicket, over 1</title></text>
+<text class="f-t" x="66.6" y="232.0" text-anchor="middle">&#215;<title>Wicket, over 1</title></text>
+<text class="f-t" x="89.5" y="232.0" text-anchor="middle">&#215;<title>Wicket, over 2</title></text>
+<text class="f-t" x="199.4" y="232.0" text-anchor="middle">&#215;<title>Wicket, over 6</title></text>
+<text class="f-t" x="236.0" y="232.0" text-anchor="middle">&#215;<title>Wicket, over 7</title></text>
+<text class="f-t" x="400.8" y="232.0" text-anchor="middle">&#215;<title>Wicket, over 13</title></text>
+<text class="f-t" x="506.1" y="232.0" text-anchor="middle">&#215;<title>Wicket, over 17</title></text>
+<text class="f-t" x="533.6" y="232.0" text-anchor="middle">&#215;<title>Wicket, over 18</title></text>
+<text class="f-t" x="570.2" y="232.0" text-anchor="middle">&#215;<title>Wicket, over 19</title></text>
+<text class="f-t" x="46.0" y="254.0">pressure index of each ball (dashed: high-pressure cut-off, 1.43)</text>
+<line class="ch-grid" x1="46.0" x2="600.0" y1="301.8" y2="301.8"/>
+<line class="ch-grid" x1="46.0" x2="600.0" y1="265.6" y2="265.6"/>
+<text class="ch-txt" x="40.0" y="342.0" text-anchor="end">0</text>
+<text class="ch-txt" x="40.0" y="305.8" text-anchor="end">5</text>
+<text class="ch-txt" x="40.0" y="269.6" text-anchor="end">10</text>
+<rect class="ch-f-on" x="46.64" y="326.9" width="3.30" height="11.1"/>
+<rect class="ch-f-on" x="51.22" y="326.7" width="3.30" height="11.3"/>
+<rect class="ch-f-on" x="55.80" y="326.5" width="3.30" height="11.5"/>
+<rect class="ch-f-id" x="60.38" y="329.2" width="3.30" height="8.8"/>
+<rect class="ch-f-id" x="64.96" y="329.2" width="3.30" height="8.8"/>
+<rect class="ch-f-id" x="69.53" y="332.0" width="3.30" height="6.0"/>
+<rect class="ch-f-id" x="74.11" y="331.4" width="3.30" height="6.6"/>
+<rect class="ch-f-id" x="78.69" y="331.2" width="3.30" height="6.8"/>
+<rect class="ch-f-id" x="83.27" y="331.3" width="3.30" height="6.7"/>
+<rect class="ch-f-id" x="87.85" y="331.3" width="3.30" height="6.7"/>
+<rect class="ch-f-id" x="92.43" y="335.1" width="3.30" height="2.9"/>
+<rect class="ch-f-id" x="97.00" y="335.0" width="3.30" height="3.0"/>
+<rect class="ch-f-id" x="101.58" y="335.1" width="3.30" height="2.9"/>
+<rect class="ch-f-id" x="106.16" y="335.1" width="3.30" height="2.9"/>
+<rect class="ch-f-id" x="110.74" y="335.2" width="3.30" height="2.8"/>
+<rect class="ch-f-id" x="115.32" y="334.8" width="3.30" height="3.2"/>
+<rect class="ch-f-id" x="119.90" y="334.8" width="3.30" height="3.2"/>
+<rect class="ch-f-id" x="124.48" y="334.4" width="3.30" height="3.6"/>
+<rect class="ch-f-id" x="129.05" y="334.5" width="3.30" height="3.5"/>
+<rect class="ch-f-id" x="133.63" y="333.7" width="3.30" height="4.3"/>
+<rect class="ch-f-id" x="138.21" y="333.7" width="3.30" height="4.3"/>
+<rect class="ch-f-id" x="142.79" y="333.9" width="3.30" height="4.1"/>
+<rect class="ch-f-id" x="147.37" y="334.0" width="3.30" height="4.0"/>
+<rect class="ch-f-id" x="151.95" y="333.6" width="3.30" height="4.4"/>
+<rect class="ch-f-id" x="156.53" y="333.2" width="3.30" height="4.8"/>
+<rect class="ch-f-id" x="161.10" y="332.7" width="3.30" height="5.3"/>
+<rect class="ch-f-id" x="165.68" y="332.7" width="3.30" height="5.3"/>
+<rect class="ch-f-id" x="170.26" y="331.8" width="3.30" height="6.2"/>
+<rect class="ch-f-id" x="174.84" y="332.1" width="3.30" height="5.9"/>
+<rect class="ch-f-id" x="179.42" y="331.9" width="3.30" height="6.1"/>
+<rect class="ch-f-id" x="184.00" y="332.1" width="3.30" height="5.9"/>
+<rect class="ch-f-id" x="188.57" y="332.2" width="3.30" height="5.8"/>
+<rect class="ch-f-id" x="193.15" y="332.2" width="3.30" height="5.8"/>
+<rect class="ch-f-id" x="197.73" y="331.7" width="3.30" height="6.3"/>
+<rect class="ch-f-id" x="202.31" y="334.7" width="3.30" height="3.3"/>
+<rect class="ch-f-id" x="206.89" y="334.7" width="3.30" height="3.3"/>
+<rect class="ch-f-id" x="211.47" y="333.9" width="3.30" height="4.1"/>
+<rect class="ch-f-id" x="216.05" y="333.9" width="3.30" height="4.1"/>
+<rect class="ch-f-id" x="220.62" y="333.9" width="3.30" height="4.1"/>
+<rect class="ch-f-id" x="225.20" y="333.9" width="3.30" height="4.1"/>
+<rect class="ch-f-id" x="229.78" y="333.0" width="3.30" height="5.0"/>
+<rect class="ch-f-id" x="234.36" y="333.1" width="3.30" height="4.9"/>
+<rect class="ch-f-id" x="238.94" y="335.9" width="3.30" height="2.1"/>
+<rect class="ch-f-id" x="243.52" y="335.8" width="3.30" height="2.2"/>
+<rect class="ch-f-id" x="248.10" y="335.9" width="3.30" height="2.1"/>
+<rect class="ch-f-id" x="252.67" y="335.9" width="3.30" height="2.1"/>
+<rect class="ch-f-id" x="257.25" y="335.8" width="3.30" height="2.2"/>
+<rect class="ch-f-id" x="261.83" y="335.4" width="3.30" height="2.6"/>
+<rect class="ch-f-id" x="266.41" y="335.5" width="3.30" height="2.5"/>
+<rect class="ch-f-id" x="270.99" y="335.6" width="3.30" height="2.4"/>
+<rect class="ch-f-id" x="275.57" y="335.7" width="3.30" height="2.3"/>
+<rect class="ch-f-id" x="280.15" y="334.8" width="3.30" height="3.2"/>
+<rect class="ch-f-id" x="284.72" y="334.8" width="3.30" height="3.2"/>
+<rect class="ch-f-id" x="289.30" y="334.2" width="3.30" height="3.8"/>
+<rect class="ch-f-id" x="293.88" y="334.3" width="3.30" height="3.7"/>
+<rect class="ch-f-id" x="298.46" y="334.4" width="3.30" height="3.6"/>
+<rect class="ch-f-id" x="303.04" y="334.6" width="3.30" height="3.4"/>
+<rect class="ch-f-id" x="307.62" y="334.5" width="3.30" height="3.5"/>
+<rect class="ch-f-id" x="312.19" y="334.3" width="3.30" height="3.7"/>
+<rect class="ch-f-id" x="316.77" y="334.2" width="3.30" height="3.8"/>
+<rect class="ch-f-id" x="321.35" y="334.4" width="3.30" height="3.6"/>
+<rect class="ch-f-id" x="325.93" y="334.6" width="3.30" height="3.4"/>
+<rect class="ch-f-id" x="330.51" y="334.5" width="3.30" height="3.5"/>
+<rect class="ch-f-id" x="335.09" y="334.5" width="3.30" height="3.5"/>
+<rect class="ch-f-id" x="339.67" y="334.7" width="3.30" height="3.3"/>
+<rect class="ch-f-id" x="344.24" y="334.7" width="3.30" height="3.3"/>
+<rect class="ch-f-id" x="348.82" y="334.9" width="3.30" height="3.1"/>
+<rect class="ch-f-id" x="353.40" y="334.3" width="3.30" height="3.7"/>
+<rect class="ch-f-id" x="357.98" y="334.3" width="3.30" height="3.7"/>
+<rect class="ch-f-id" x="362.56" y="334.3" width="3.30" height="3.7"/>
+<rect class="ch-f-id" x="367.14" y="334.3" width="3.30" height="3.7"/>
+<rect class="ch-f-id" x="371.72" y="334.1" width="3.30" height="3.9"/>
+<rect class="ch-f-id" x="376.29" y="334.4" width="3.30" height="3.6"/>
+<rect class="ch-f-id" x="380.87" y="334.4" width="3.30" height="3.6"/>
+<rect class="ch-f-id" x="385.45" y="334.5" width="3.30" height="3.5"/>
+<rect class="ch-f-id" x="390.03" y="334.5" width="3.30" height="3.5"/>
+<rect class="ch-f-id" x="394.61" y="333.1" width="3.30" height="4.9"/>
+<rect class="ch-f-id" x="399.19" y="331.4" width="3.30" height="6.6"/>
+<rect class="ch-f-id" x="403.76" y="335.2" width="3.30" height="2.8"/>
+<rect class="ch-f-id" x="408.34" y="335.2" width="3.30" height="2.8"/>
+<rect class="ch-f-id" x="412.92" y="335.2" width="3.30" height="2.8"/>
+<rect class="ch-f-id" x="417.50" y="335.2" width="3.30" height="2.8"/>
+<rect class="ch-f-id" x="422.08" y="334.5" width="3.30" height="3.5"/>
+<rect class="ch-f-id" x="426.66" y="334.5" width="3.30" height="3.5"/>
+<rect class="ch-f-id" x="431.24" y="334.5" width="3.30" height="3.5"/>
+<rect class="ch-f-id" x="435.81" y="333.6" width="3.30" height="4.4"/>
+<rect class="ch-f-id" x="440.39" y="331.6" width="3.30" height="6.4"/>
+<rect class="ch-f-id" x="444.97" y="331.6" width="3.30" height="6.4"/>
+<rect class="ch-f-id" x="449.55" y="330.1" width="3.30" height="7.9"/>
+<rect class="ch-f-id" x="454.13" y="330.1" width="3.30" height="7.9"/>
+<rect class="ch-f-id" x="458.71" y="330.1" width="3.30" height="7.9"/>
+<rect class="ch-f-id" x="463.29" y="329.5" width="3.30" height="8.5"/>
+<rect class="ch-f-on" x="467.86" y="326.5" width="3.30" height="11.5"/>
+<rect class="ch-f-on" x="472.44" y="326.4" width="3.30" height="11.6"/>
+<rect class="ch-f-on" x="477.02" y="326.4" width="3.30" height="11.6"/>
+<rect class="ch-f-on" x="481.60" y="323.0" width="3.30" height="15.0"/>
+<rect class="ch-f-on" x="486.18" y="320.9" width="3.30" height="17.1"/>
+<rect class="ch-f-on" x="490.76" y="320.7" width="3.30" height="17.3"/>
+<rect class="ch-f-on" x="495.34" y="318.7" width="3.30" height="19.3"/>
+<rect class="ch-f-on" x="499.91" y="317.1" width="3.30" height="20.9"/>
+<rect class="ch-f-on" x="504.49" y="316.8" width="3.30" height="21.2"/>
+<rect class="ch-f-on" x="509.07" y="320.9" width="3.30" height="17.1"/>
+<rect class="ch-f-on" x="513.65" y="321.4" width="3.30" height="16.6"/>
+<rect class="ch-f-on" x="518.23" y="321.1" width="3.30" height="16.9"/>
+<rect class="ch-f-on" x="522.81" y="320.8" width="3.30" height="17.2"/>
+<rect class="ch-f-on" x="527.38" y="321.5" width="3.30" height="16.5"/>
+<rect class="ch-f-on" x="531.96" y="321.3" width="3.30" height="16.7"/>
+<rect class="ch-f-id" x="536.54" y="329.1" width="3.30" height="8.9"/>
+<rect class="ch-f-id" x="541.12" y="330.0" width="3.30" height="8.0"/>
+<rect class="ch-f-id" x="545.70" y="330.0" width="3.30" height="8.0"/>
+<rect class="ch-f-on" x="550.28" y="324.2" width="3.30" height="13.8"/>
+<rect class="ch-f-on" x="554.86" y="319.7" width="3.30" height="18.3"/>
+<rect class="ch-f-on" x="559.43" y="311.3" width="3.30" height="26.7"/>
+<rect class="ch-f-on" x="564.01" y="306.3" width="3.30" height="31.7"/>
+<rect class="ch-f-on" x="568.59" y="306.1" width="3.30" height="31.9"/>
+<rect class="ch-f-on" x="573.17" y="319.7" width="3.30" height="18.3"/>
+<rect class="ch-f-on" x="577.75" y="315.9" width="3.30" height="22.1"/>
+<rect class="ch-f-on" x="582.33" y="297.7" width="3.30" height="40.3"/>
+<rect class="ch-f-on" x="586.91" y="271.9" width="3.30" height="66.1"/>
+<rect class="ch-f-on" x="591.48" y="270.4" width="3.30" height="67.6"/>
+<rect class="ch-f-on" x="596.06" y="262.3" width="3.30" height="75.7"/>
+<line class="ch-ref" x1="46.0" x2="600.0" y1="327.6" y2="327.6"/>
+<line class="ch-axis" x1="46.0" x2="600.0" y1="338.0" y2="338.0"/>
+<text class="ch-txt" x="46.0" y="356.0" text-anchor="middle">1</text>
+<text class="ch-txt" x="155.9" y="356.0" text-anchor="middle">5</text>
+<text class="ch-txt" x="302.4" y="356.0" text-anchor="middle">10</text>
+<text class="ch-txt" x="444.3" y="356.0" text-anchor="middle">15</text>
+<text class="ch-txt" x="586.3" y="356.0" text-anchor="middle">20</text>
+<text class="ch-txt" x="40.0" y="356.0" text-anchor="end">over</text>
+<line class="ch-cc" x1="46.0" x2="64.0" y1="14" y2="14" style="stroke-width:1.6"/>
+<text class="f-t" x="70.0" y="18">DC win probability</text>
+<line class="ch-on" x1="236" x2="254" y1="14" y2="14"/>
+<text class="f-t" x="260" y="18">Ashutosh on strike</text>
+<rect class="ch-shade" x="430" y="6" width="16" height="14"/>
+<text class="f-t" x="452" y="18">high pressure</text>
+</svg>
+<script type="application/json" class="hover-data">{"x":[48.3,52.9,57.4,62.0,66.6,71.2,75.8,80.3,84.9,89.5,94.1,98.7,103.2,107.8,112.4,117.0,121.5,126.1,130.7,135.3,139.9,144.4,149.0,153.6,158.2,162.8,167.3,171.9,176.5,181.1,185.6,190.2,194.8,199.4,204.0,208.5,213.1,217.7,222.3,226.9,231.4,236.0,240.6,245.2,249.7,254.3,258.9,263.5,268.1,272.6,277.2,281.8,286.4,291.0,295.5,300.1,304.7,309.3,313.8,318.4,323.0,327.6,332.2,336.7,341.3,345.9,350.5,355.0,359.6,364.2,368.8,373.4,377.9,382.5,387.1,391.7,396.3,400.8,405.4,410.0,414.6,419.1,423.7,428.3,432.9,437.5,442.0,446.6,451.2,455.8,460.4,464.9,469.5,474.1,478.7,483.2,487.8,492.4,497.0,501.6,506.1,510.7,515.3,519.9,524.5,529.0,533.6,538.2,542.8,547.3,551.9,556.5,561.1,565.7,570.2,574.8,579.4,584.0,588.6,593.1,597.7],"l":["Over 1 &middot; 0/0","Over 1 &middot; 1/0","Over 1 &middot; 2/0 &middot; wicket","Over 1 &middot; 2/1","Over 1 &middot; 2/1 &middot; wicket","Over 1 &middot; 2/2","Over 2 &middot; 6/2","Over 2 &middot; 7/2","Over 2 &middot; 7/2","Over 2 &middot; 7/2 &middot; wicket","Over 2 &middot; 7/3","Over 2 &middot; 8/3","Over 3 &middot; 8/3","Over 3 &middot; 8/3","Over 3 &middot; 8/3","Over 3 &middot; 12/3","Over 3 &middot; 13/3","Over 3 &middot; 17/3","Over 4 &middot; 17/3","Over 4 &middot; 23/3","Over 4 &middot; 24/3","Over 4 &middot; 24/3","Over 4 &middot; 24/3","Over 4 &middot; 28/3","Over 5 &middot; 32/3","Over 5 &middot; 36/3","Over 5 &middot; 37/3","Over 5 &middot; 43/3","Over 5 &middot; 43/3","Over 5 &middot; 44/3","Over 5 &middot; 44/3","Over 6 &middot; 45/3","Over 6 &middot; 46/3","Over 6 &middot; 50/3 &middot; wicket","Over 6 &middot; 50/4","Over 6 &middot; 51/4","Over 6 &middot; 56/4","Over 6 &middot; 57/4","Over 7 &middot; 58/4","Over 7 &middot; 59/4","Over 7 &middot; 65/4","Over 7 &middot; 65/4 &middot; wicket","Over 7 &middot; 65/5 &middot; Ashutosh on strike","Over 7 &middot; 66/5","Over 8 &middot; 66/5 &middot; Ashutosh on strike","Over 8 &middot; 67/5","Over 8 &middot; 68/5 &middot; Ashutosh on strike","Over 8 &middot; 72/5 &middot; Ashutosh on strike","Over 8 &middot; 72/5 &middot; Ashutosh on strike","Over 8 &middot; 72/5 &middot; Ashutosh on strike","Over 9 &middot; 72/5","Over 9 &middot; 78/5","Over 9 &middot; 79/5 &middot; Ashutosh on strike","Over 9 &middot; 83/5 &middot; Ashutosh on strike","Over 9 &middot; 83/5 &middot; Ashutosh on strike","Over 9 &middot; 83/5 &middot; Ashutosh on strike","Over 10 &middot; 83/5","Over 10 &middot; 84/5 &middot; Ashutosh on strike","Over 10 &middot; 86/5 &middot; Ashutosh on strike","Over 10 &middot; 87/5","Over 10 &middot; 87/5","Over 10 &middot; 87/5","Over 11 &middot; 88/5","Over 11 &middot; 89/5 &middot; Ashutosh on strike","Over 11 &middot; 89/5 &middot; Ashutosh on strike","Over 11 &middot; 90/5","Over 11 &middot; 90/5","Over 11 &middot; 94/5","Over 12 &middot; 95/5","Over 12 &middot; 96/5 &middot; Ashutosh on strike","Over 12 &middot; 97/5","Over 12 &middot; 98/5","Over 12 &middot; 98/5","Over 12 &middot; 99/5 &middot; Ashutosh on strike","Over 12 &middot; 100/5","Over 13 &middot; 101/5","Over 13 &middot; 107/5","Over 13 &middot; 113/5 &middot; wicket","Over 13 &middot; 113/6","Over 13 &middot; 114/6 &middot; Ashutosh on strike","Over 13 &middot; 115/6","Over 14 &middot; 116/6","Over 14 &middot; 120/6","Over 14 &middot; 121/6 &middot; Ashutosh on strike","Over 14 &middot; 122/6","Over 14 &middot; 126/6","Over 14 &middot; 132/6","Over 15 &middot; 133/6","Over 15 &middot; 137/6","Over 15 &middot; 138/6 &middot; Ashutosh on strike","Over 15 &middot; 139/6","Over 15 &middot; 140/6","Over 15 &middot; 146/6","Over 15 &middot; 147/6 &middot; Ashutosh on strike","Over 16 &middot; 148/6 &middot; Ashutosh on strike","Over 16 &middot; 154/6 &middot; Ashutosh on strike","Over 16 &middot; 158/6 &middot; Ashutosh on strike","Over 16 &middot; 159/6","Over 16 &middot; 163/6","Over 16 &middot; 167/6","Over 17 &middot; 168/6 &middot; wicket","Over 17 &middot; 168/7","Over 17 &middot; 168/7","Over 17 &middot; 169/7 &middot; Ashutosh on strike","Over 17 &middot; 170/7","Over 17 &middot; 170/7","Over 18 &middot; 171/7 &middot; wicket","Over 18 &middot; 171/8","Over 18 &middot; 171/8","Over 18 &middot; 172/8 &middot; Ashutosh on strike","Over 18 &middot; 178/8 &middot; Ashutosh on strike","Over 18 &middot; 182/8 &middot; Ashutosh on strike","Over 19 &middot; 188/8","Over 19 &middot; 192/8","Over 19 &middot; 192/8 &middot; wicket","Over 19 &middot; 192/9 &middot; Ashutosh on strike","Over 19 &middot; 194/9 &middot; Ashutosh on strike","Over 19 &middot; 200/9 &middot; Ashutosh on strike","Over 20 &middot; 204/9","Over 20 &middot; 204/9","Over 20 &middot; 205/9 &middot; Ashutosh on strike"],"s":[{"n":"DC win probability","c":"ch-f-cc","y":[148.2,147.5,146.8,172.1,172.7,191.8,189.1,188.8,189.3,189.9,204.6,204.4,204.8,205.1,205.5,204.1,204.1,202.5,203.0,200.1,200.1,200.8,201.5,199.7,197.6,195.2,195.3,190.8,191.9,190.9,192.0,192.1,192.2,189.1,203.2,203.2,199.8,199.8,199.8,199.7,195.5,196.3,207.8,207.7,208.1,208.0,208.0,206.6,207.0,207.5,207.8,205.3,205.3,203.3,203.9,204.5,205.1,205.1,204.4,204.4,205.1,205.7,205.7,205.8,206.5,206.5,207.2,205.5,205.7,205.8,206.0,205.3,206.2,206.4,206.6,206.9,203.3,198.4,208.8,208.9,209.0,209.1,207.5,207.7,207.8,205.9,201.2,201.4,197.8,198.0,198.3,196.8,188.1,188.3,188.6,176.8,168.1,168.3,158.2,146.8,146.9,176.3,179.3,179.3,179.5,182.9,183.5,201.9,203.9,204.4,195.1,187.2,167.4,151.2,158.1,195.2,192.0,165.0,136.1,144.2,139.3],"v":["38.7%","39.1%","39.5%","24.6%","24.3%","13.0%","14.6%","14.8%","14.5%","14.2%","5.5%","5.6%","5.4%","5.2%","5.0%","5.8%","5.8%","6.8%","6.5%","8.2%","8.2%","7.8%","7.3%","8.4%","9.7%","11.0%","11.0%","13.6%","13.0%","13.6%","13.0%","12.9%","12.8%","14.6%","6.4%","6.4%","8.3%","8.4%","8.4%","8.4%","10.9%","10.4%","3.7%","3.7%","3.5%","3.5%","3.5%","4.3%","4.1%","3.9%","3.6%","5.1%","5.1%","6.3%","5.9%","5.6%","5.2%","5.2%","5.6%","5.7%","5.3%","4.9%","4.9%","4.8%","4.4%","4.4%","4.0%","5.0%","4.9%","4.8%","4.7%","5.1%","4.6%","4.5%","4.3%","4.2%","6.3%","9.2%","3.1%","3.0%","3.0%","2.9%","3.8%","3.7%","3.6%","4.8%","7.5%","7.4%","9.5%","9.4%","9.2%","10.1%","15.2%","15.1%","14.9%","21.9%","27.0%","26.9%","32.8%","39.5%","39.5%","22.2%","20.4%","20.4%","20.3%","18.3%","17.9%","7.1%","6.0%","5.6%","11.1%","15.8%","27.4%","36.9%","32.9%","11.1%","12.9%","28.8%","45.8%","41.0%","44.0%"]},{"n":"pressure index","c":"ch-f-on","y":[326.9,326.7,326.5,329.2,329.2,332.0,331.4,331.2,331.3,331.3,335.1,335.0,335.1,335.1,335.2,334.8,334.8,334.4,334.5,333.7,333.7,333.9,334.0,333.6,333.2,332.7,332.7,331.8,332.1,331.9,332.1,332.2,332.2,331.7,334.7,334.7,333.9,333.9,333.9,333.9,333.0,333.1,335.9,335.8,335.9,335.9,335.8,335.4,335.5,335.6,335.7,334.8,334.8,334.2,334.3,334.4,334.6,334.5,334.3,334.2,334.4,334.6,334.5,334.5,334.7,334.7,334.9,334.3,334.3,334.3,334.3,334.1,334.4,334.4,334.5,334.5,333.1,331.4,335.2,335.2,335.2,335.2,334.5,334.5,334.5,333.6,331.6,331.6,330.1,330.1,330.1,329.5,326.5,326.4,326.4,323.0,320.9,320.7,318.7,317.1,316.8,320.9,321.4,321.1,320.8,321.5,321.3,329.1,330.0,330.0,324.2,319.7,311.3,306.3,306.1,319.7,315.9,297.7,271.9,270.4,262.3],"v":["1.53","1.56","1.59","1.21","1.22","0.83","0.91","0.93","0.93","0.93","0.40","0.41","0.40","0.40","0.39","0.44","0.45","0.50","0.49","0.59","0.59","0.57","0.55","0.61","0.67","0.74","0.73","0.85","0.82","0.84","0.81","0.81","0.80","0.87","0.46","0.46","0.56","0.56","0.57","0.57","0.69","0.68","0.29","0.30","0.29","0.29","0.30","0.36","0.35","0.34","0.32","0.44","0.45","0.53","0.51","0.49","0.48","0.48","0.52","0.52","0.50","0.47","0.48","0.48","0.45","0.45","0.42","0.51","0.51","0.51","0.51","0.54","0.50","0.50","0.49","0.48","0.67","0.91","0.38","0.38","0.38","0.38","0.48","0.48","0.48","0.61","0.88","0.88","1.09","1.09","1.09","1.17","1.58","1.60","1.61","2.08","2.36","2.39","2.66","2.89","2.93","2.36","2.29","2.34","2.38","2.28","2.30","1.23","1.11","1.11","1.90","2.53","3.69","4.38","4.40","2.53","3.06","5.57","9.13","9.34","10.46"]}],"t":44.0,"b":338.0}</script>
+      <p class="fig-cap">Figure 1. Delhi Capitals chasing 210 against Lucknow Super Giants, IPL 2025. Top: DC's win probability before each delivery, from our model; the line is red while Ashutosh is on strike and &#215; marks a wicket. Bottom: each delivery's pressure index, where 1 is an average ball. 29 of the 121 deliveries cleared the high-pressure cut-off.</p>
+    </div>
+<p>The first question is about one night. The second is about a repeatable trait, measured through a lot of noise, and it’s the one a selector is actually paying for.</p>
+<p>We got pulled into this through SupeRR Selector Season 2, a Rajasthan Royals contest that asked for the ten most reliable batters and bowlers under pressure, with a method someone else could reproduce. The contest gave us a dataset and a deadline. The question itself is older and more general. It’s the same one a quant faces when someone shows them a fund manager with a great 2008: is that skill, or a good draw from a noisy distribution?</p>
+<p>So we treated it like any other piece of signal research. Define the quantity without look-ahead. Build a benchmark. Measure performance in excess of it. Shrink the estimates. Test out of sample, and keep only what survives.</p>
+<h2 id="tldr"><span class="sec">&sect; 1</span>The Short Version</h2>
+<ul>
+<li><strong>Pressure is a price.</strong> We measure it as how far the next ball could move the batting side’s win probability, computed before the ball is bowled.</li>
+<li><strong>It’s concentrated.</strong> High-pressure balls are 20% of deliveries but carry 41% of all win-probability movement, and 99.4% of them come in chases.</li>
+<li><strong>On average, nobody chokes.</strong> League strike rate is 139.6 on high-pressure balls and 139.8 on the rest.</li>
+<li><strong>Clutch doesn’t repeat.</strong> Doing better under pressure than you usually do has a split-half reliability of about 0.01.</li>
+<li><strong>Quality under pressure does.</strong> A player’s value on high-pressure balls (usual skill plus whatever pressure adds) repeats at about 0.34 and predicts the next season out of sample. That’s what we rank on.</li>
+</ul>
+<h2 id="data"><span class="sec">&sect; 2</span>The Data</h2>
+<p>We had ball-by-ball records for 867 matches from January 2022 to 1 November 2026: 367 IPL games, 470 T20Is and 30 A-team games we dropped because they’re neither. That’s 200,999 events.</p>
+<p>Before modelling anything, we rebuilt the scoreboard before every delivery. Runs off the bat plus the two extras columns reproduce 99.7% of official winning margins exactly. We set aside rain-revised innings (the target moves at a time the file doesn’t record), overs without six legal balls, and super overs. That leaves 189,750 deliveries we can score.</p>
+<p>There’s one structural break you can’t ignore. The Impact Player rule arrived in IPL 2023, and the average IPL first-innings total went from 175 in 2022 to 198 in 2026. A target of 180 to 200 was chased down 29% of the time in 2022 and 51% of the time from 2023 on. Fit one model on pooled data and you misprice every chase in one era or the other, so we fit three scoring regimes: IPL 2022, IPL 2023 onward, and T20I.</p>
+<h2 id="pressure"><span class="sec">&sect; 3</span>Pressure Is a Price, Not a Feeling</h2>
+<p>The usual cricket pressure indices, such as Bhattacharjee and Lemmer’s (2016), start from the required run rate relative to the starting rate and add weight for wickets lost. They share a flaw: every chase starts at the same value, so a 140 chase and a 220 chase look identical on ball one.</p>
+<p>We went back to a cleaner definition from tennis. Morris (1977) defined the importance of a point as the difference between your chance of winning the match if you win the point and if you lose it. González-Díaz, Gossner and Rogers (2012) applied it to 12 years of US Open data and found that players differ, persistently, in how they respond to important points. Baseball analysts know the same idea as Tom Tango’s leverage index.</p>
+<p>A cricket ball has more than two outcomes, so we take the spread. Before each delivery, list everything an average player could produce from that state: a dot, a single, a four, a six, a wicket, a wide and so on. Work out the batting side’s win probability after each one. The probability-weighted standard deviation of those win probabilities is the leverage of that ball.</p>
+<div class="eq">
+  <div class="eq-tex">\begin{aligned} \mu_t &amp;= \sum_{y} q(y \mid s_t)\, V(s_t + y) \\ L_t &amp;= \sqrt{\sum_{y} q(y \mid s_t)\,\big[\,V(s_t + y) - \mu_t\,\big]^2} \end{aligned}</div>
+  <span class="eq-num">(1)</span>
+</div>
+<p class="eq-note"><span class="m">s_t</span> is the match state before ball <span class="m">t</span>, <span class="m">q</span> the outcome mix an average player produces in that state, and <span class="m">V</span> the batting side's win probability. The pressure index is <span class="m">L_t</span> divided by its average over every ball.</p>
+<div class="callout highlight">
+<p class="callout-label">The market version</p>
+<p>If you work with markets, <span class="m">L</span> is the ex-ante volatility of the next tick. Nobody calls a stock volatile because a trader felt nervous. You look at the distribution of possible moves, and that’s what this does.</p>
+</div>
+<p>Two properties sold us on it.</p>
+<ol>
+<li><strong>It’s computed before the ball.</strong> A wicket can’t create its own pressure label. If you label pressure from what happened, say “the over where three wickets fell”, you’ve built look-ahead bias into the definition, and every pressure performer you find is partly an artefact of the label.</li>
+<li><strong>It uses everything at once.</strong> Target, balls left, wickets in hand, required rate and scoring era all enter through one number, weighted by their actual effect on the result instead of by hand.</li>
+</ol>
+<p>Here’s what it says about some familiar situations, priced with the IPL 2023+ model. An index of 1 is an average delivery, and the high-pressure cut-off sits at about 1.43.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Situation</th>
+<th class="num">Batting side wins</th>
+<th class="num">Pressure index</th>
+<th>High pressure?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Need 12 off 6, 5 down</td>
+<td class="num">61.5%</td>
+<td class="num">5.77</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Need 30 off 12, 4 down</td>
+<td class="num">42.1%</td>
+<td class="num">4.30</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Need 60 off 36, 3 down</td>
+<td class="num">69.3%</td>
+<td class="num">2.04</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Need 95 off 60, 2 down</td>
+<td class="num">68.3%</td>
+<td class="num">1.74</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Need 190 off 120, first ball</td>
+<td class="num">53.4%</td>
+<td class="num">1.58</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Batting first, 160/3 after 17 overs</td>
+<td class="num">54.2%</td>
+<td class="num">0.71</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Batting first, 45/4 after 7 overs</td>
+<td class="num">20.9%</td>
+<td class="num">0.63</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Need 40 off 12, 8 down</td>
+<td class="num">1.2%</td>
+<td class="num">0.39</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Need 3 off 18, 6 down</td>
+<td class="num">99.9%</td>
+<td class="num">0.04</td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Two rows surprised people we showed this to. The first ball of a par chase already clears the bar. And 45/4 in the first innings, which feels like a crisis, doesn’t, because whatever happens next the other side still has to bat. A near-impossible chase scores low for the same reason a settled one does: no single ball changes much.</p>
+<p>We then scale leverage by what the match is worth, following field evidence that bigger stakes raise pressure (Hickman and Metz 2015 on PGA final-hole putts; Dohmen 2008 on penalty kicks). A final counts 1.5 times, other knockouts 1.3, a T20I series decider 1.15 and a dead rubber 0.8. We left out a home-crowd term because the “home choke” result hasn’t held up in later data.</p>
+<p>A ball counts as high pressure if its stakes-adjusted leverage is in the top 20% of all deliveries. Any single cut-off is arbitrary, so we also fit everything at 10% and 30% and average the three. More on that in § 9.</p>
+<h2 id="win-model"><span class="sec">&sect; 4</span>The Win Model Has to Be Right First</h2>
+<p>All of that rests on <span class="m">V</span>, the win probability of every match state. Get <span class="m">V</span> wrong and the pressure index inherits the error.</p>
+<p>We didn’t fit win probability as a curve. We followed the WASP approach (Brooker and Hogan, University of Canterbury) and solved it exactly by dynamic programming. A multinomial logit gives the outcome mix an average team produces in each state, from balls left, wickets lost, the required rate in a chase, and the scoring regime. The chase value then solves a backward recursion from the end of the innings:</p>
+<div class="eq">
+  <div class="eq-tex">V_2(n, b, w) = \sum_{y} q(y \mid n, b, w)\; V_2\big(n - r_y,\; b - \ell_y,\; w + k_y\big)</div>
+  <span class="eq-num">(2)</span>
+</div>
+<p class="eq-note"><span class="m">n</span> is runs needed, <span class="m">b</span> legal balls left and <span class="m">w</span> wickets down. Outcome <span class="m">y</span> adds <span class="m">r_y</span> runs, uses <span class="m">\ell_y</span> legal balls and takes <span class="m">k_y</span> wickets. <span class="m">V_2 = 1</span> once <span class="m">n \le 0</span>, and <span class="m">\tfrac12</span> for a tie.</p>
+<p>Wides and no-balls don’t use up a ball, so those terms are solved by a fixed-point iteration at each <span class="m">(b, w)</span>. The first innings works through the distribution of further runs and the chase value of the target it sets. On top sits a logistic calibration layer, because the raw recursion assumes two average teams and is overconfident early in a match.</p>
+<p>Out of sample, with five folds split by match so no game appears in both train and test, the Brier score is 0.175. A gradient-boosted model on the same features gets 0.197 and the base rate gets 0.247. In chases the gap is wider, 0.126 against 0.169.</p>
+<p>The structure is why the recursion wins. It knows that needing 12 off 6 and 13 off 6 are neighbouring states, and it doesn’t need to have seen a state to price it, because it builds that state out of ball-by-ball outcomes it has seen plenty of. A tree model has to learn all of that from examples, and the rare late-chase states are exactly where examples are thin and where pressure lives.</p>
+<h2 id="where"><span class="sec">&sect; 5</span>Pressure Lives in Chases</h2>
+<p>Once every ball has a price, the distribution is lopsided.</p>
+<ul>
+<li>High-pressure balls are 20% of deliveries but carry 41% of all realised win-probability movement and 66% of the leverage variance. Their average index is 2.01, against 0.75 for everything else.</li>
+<li>99.4% of them come in the second innings: 37% in the chase powerplay, 43% in the middle overs and 19% at the death.</li>
+<li>The death overs of a balanced chase run at four to six times an average ball. The last three deliveries of the DC chase above ran at nine to ten times.</li>
+</ul>
+<div class="figure">
+<svg viewBox="0 0 640 288" role="img" aria-label="Share of chase deliveries that are high pressure, by over and required run rate. It is highest around 8 to 12 an over and at the death.">
+<text class="f-t" x="360" y="16" text-anchor="middle">required run rate before the ball</text>
+<text class="f-t" x="108" y="40" text-anchor="end">overs</text>
+<text class="f-t" x="160.0" y="40" text-anchor="middle">under 6</text>
+<text class="f-t" x="240.0" y="40" text-anchor="middle">6–8</text>
+<text class="f-t" x="320.0" y="40" text-anchor="middle">8–10</text>
+<text class="f-t" x="400.0" y="40" text-anchor="middle">10–12</text>
+<text class="f-t" x="480.0" y="40" text-anchor="middle">12–15</text>
+<text class="f-t" x="560.0" y="40" text-anchor="middle">15+</text>
+<text class="f-l" x="108" y="76.0" text-anchor="end">1–3</text>
+<rect class="ch-cell-0" x="121.5" y="53.5" width="77.0" height="35.0"/>
+<text class="f-t" x="160.0" y="75.5" text-anchor="middle">0%</text>
+<rect class="ch-cell-0" x="201.5" y="53.5" width="77.0" height="35.0"/>
+<rect class="ch-cell" x="201.5" y="53.5" width="77.0" height="35.0" style="fill-opacity:0.293"><title>Overs 1–3, required rate 6–8: 34% high pressure</title></rect>
+<text class="f-ink" x="240.0" y="75.5" text-anchor="middle">34%</text>
+<rect class="ch-cell-0" x="281.5" y="53.5" width="77.0" height="35.0"/>
+<rect class="ch-cell" x="281.5" y="53.5" width="77.0" height="35.0" style="fill-opacity:0.682"><title>Overs 1–3, required rate 8–10: 80% high pressure</title></rect>
+<text class="f-inv" x="320.0" y="75.5" text-anchor="middle">80%</text>
+<rect class="ch-cell-0" x="361.5" y="53.5" width="77.0" height="35.0"/>
+<rect class="ch-cell" x="361.5" y="53.5" width="77.0" height="35.0" style="fill-opacity:0.332"><title>Overs 1–3, required rate 10–12: 39% high pressure</title></rect>
+<text class="f-ink" x="400.0" y="75.5" text-anchor="middle">39%</text>
+<rect class="ch-cell-0" x="441.5" y="53.5" width="77.0" height="35.0"/>
+<rect class="ch-cell" x="441.5" y="53.5" width="77.0" height="35.0" style="fill-opacity:0.039"><title>Overs 1–3, required rate 12–15: 5% high pressure</title></rect>
+<text class="f-t" x="480.0" y="75.5" text-anchor="middle">5%</text>
+<rect class="ch-cell-0" x="521.5" y="53.5" width="77.0" height="35.0"/>
+<text class="f-t" x="560.0" y="75.5" text-anchor="middle">0%</text>
+<text class="f-l" x="108" y="114.0" text-anchor="end">4–6</text>
+<rect class="ch-cell-0" x="121.5" y="91.5" width="77.0" height="35.0"/>
+<text class="f-t" x="160.0" y="113.5" text-anchor="middle">0%</text>
+<rect class="ch-cell-0" x="201.5" y="91.5" width="77.0" height="35.0"/>
+<rect class="ch-cell" x="201.5" y="91.5" width="77.0" height="35.0" style="fill-opacity:0.316"><title>Overs 4–6, required rate 6–8: 37% high pressure</title></rect>
+<text class="f-ink" x="240.0" y="113.5" text-anchor="middle">37%</text>
+<rect class="ch-cell-0" x="281.5" y="91.5" width="77.0" height="35.0"/>
+<rect class="ch-cell" x="281.5" y="91.5" width="77.0" height="35.0" style="fill-opacity:0.661"><title>Overs 4–6, required rate 8–10: 78% high pressure</title></rect>
+<text class="f-inv" x="320.0" y="113.5" text-anchor="middle">78%</text>
+<rect class="ch-cell-0" x="361.5" y="91.5" width="77.0" height="35.0"/>
+<rect class="ch-cell" x="361.5" y="91.5" width="77.0" height="35.0" style="fill-opacity:0.337"><title>Overs 4–6, required rate 10–12: 40% high pressure</title></rect>
+<text class="f-ink" x="400.0" y="113.5" text-anchor="middle">40%</text>
+<rect class="ch-cell-0" x="441.5" y="91.5" width="77.0" height="35.0"/>
+<rect class="ch-cell" x="441.5" y="91.5" width="77.0" height="35.0" style="fill-opacity:0.043"><title>Overs 4–6, required rate 12–15: 5% high pressure</title></rect>
+<text class="f-t" x="480.0" y="113.5" text-anchor="middle">5%</text>
+<rect class="ch-cell-0" x="521.5" y="91.5" width="77.0" height="35.0"/>
+<text class="f-t" x="560.0" y="113.5" text-anchor="middle">0%</text>
+<text class="f-l" x="108" y="152.0" text-anchor="end">7–10</text>
+<rect class="ch-cell-0" x="121.5" y="129.5" width="77.0" height="35.0"/>
+<rect class="ch-cell" x="121.5" y="129.5" width="77.0" height="35.0" style="fill-opacity:0.020"><title>Overs 7–10, required rate under 6: 2% high pressure</title></rect>
+<text class="f-t" x="160.0" y="151.5" text-anchor="middle">2%</text>
+<rect class="ch-cell-0" x="201.5" y="129.5" width="77.0" height="35.0"/>
+<rect class="ch-cell" x="201.5" y="129.5" width="77.0" height="35.0" style="fill-opacity:0.244"><title>Overs 7–10, required rate 6–8: 29% high pressure</title></rect>
+<text class="f-ink" x="240.0" y="151.5" text-anchor="middle">29%</text>
+<rect class="ch-cell-0" x="281.5" y="129.5" width="77.0" height="35.0"/>
+<rect class="ch-cell" x="281.5" y="129.5" width="77.0" height="35.0" style="fill-opacity:0.566"><title>Overs 7–10, required rate 8–10: 67% high pressure</title></rect>
+<text class="f-ink" x="320.0" y="151.5" text-anchor="middle">67%</text>
+<rect class="ch-cell-0" x="361.5" y="129.5" width="77.0" height="35.0"/>
+<rect class="ch-cell" x="361.5" y="129.5" width="77.0" height="35.0" style="fill-opacity:0.374"><title>Overs 7–10, required rate 10–12: 44% high pressure</title></rect>
+<text class="f-ink" x="400.0" y="151.5" text-anchor="middle">44%</text>
+<rect class="ch-cell-0" x="441.5" y="129.5" width="77.0" height="35.0"/>
+<rect class="ch-cell" x="441.5" y="129.5" width="77.0" height="35.0" style="fill-opacity:0.044"><title>Overs 7–10, required rate 12–15: 5% high pressure</title></rect>
+<text class="f-t" x="480.0" y="151.5" text-anchor="middle">5%</text>
+<rect class="ch-cell-0" x="521.5" y="129.5" width="77.0" height="35.0"/>
+<text class="f-t" x="560.0" y="151.5" text-anchor="middle">0%</text>
+<text class="f-l" x="108" y="190.0" text-anchor="end">11–15</text>
+<rect class="ch-cell-0" x="121.5" y="167.5" width="77.0" height="35.0"/>
+<rect class="ch-cell" x="121.5" y="167.5" width="77.0" height="35.0" style="fill-opacity:0.042"><title>Overs 11–15, required rate under 6: 5% high pressure</title></rect>
+<text class="f-t" x="160.0" y="189.5" text-anchor="middle">5%</text>
+<rect class="ch-cell-0" x="201.5" y="167.5" width="77.0" height="35.0"/>
+<rect class="ch-cell" x="201.5" y="167.5" width="77.0" height="35.0" style="fill-opacity:0.204"><title>Overs 11–15, required rate 6–8: 24% high pressure</title></rect>
+<text class="f-ink" x="240.0" y="189.5" text-anchor="middle">24%</text>
+<rect class="ch-cell-0" x="281.5" y="167.5" width="77.0" height="35.0"/>
+<rect class="ch-cell" x="281.5" y="167.5" width="77.0" height="35.0" style="fill-opacity:0.635"><title>Overs 11–15, required rate 8–10: 75% high pressure</title></rect>
+<text class="f-ink" x="320.0" y="189.5" text-anchor="middle">75%</text>
+<rect class="ch-cell-0" x="361.5" y="167.5" width="77.0" height="35.0"/>
+<rect class="ch-cell" x="361.5" y="167.5" width="77.0" height="35.0" style="fill-opacity:0.624"><title>Overs 11–15, required rate 10–12: 73% high pressure</title></rect>
+<text class="f-ink" x="400.0" y="189.5" text-anchor="middle">73%</text>
+<rect class="ch-cell-0" x="441.5" y="167.5" width="77.0" height="35.0"/>
+<rect class="ch-cell" x="441.5" y="167.5" width="77.0" height="35.0" style="fill-opacity:0.215"><title>Overs 11–15, required rate 12–15: 25% high pressure</title></rect>
+<text class="f-ink" x="480.0" y="189.5" text-anchor="middle">25%</text>
+<rect class="ch-cell-0" x="521.5" y="167.5" width="77.0" height="35.0"/>
+<rect class="ch-cell" x="521.5" y="167.5" width="77.0" height="35.0" style="fill-opacity:0.005"><title>Overs 11–15, required rate 15+: 1% high pressure</title></rect>
+<text class="f-t" x="560.0" y="189.5" text-anchor="middle">1%</text>
+<text class="f-l" x="108" y="228.0" text-anchor="end">16–18</text>
+<rect class="ch-cell-0" x="121.5" y="205.5" width="77.0" height="35.0"/>
+<rect class="ch-cell" x="121.5" y="205.5" width="77.0" height="35.0" style="fill-opacity:0.047"><title>Overs 16–18, required rate under 6: 6% high pressure</title></rect>
+<text class="f-t" x="160.0" y="227.5" text-anchor="middle">6%</text>
+<rect class="ch-cell-0" x="201.5" y="205.5" width="77.0" height="35.0"/>
+<rect class="ch-cell" x="201.5" y="205.5" width="77.0" height="35.0" style="fill-opacity:0.352"><title>Overs 16–18, required rate 6–8: 41% high pressure</title></rect>
+<text class="f-ink" x="240.0" y="227.5" text-anchor="middle">41%</text>
+<rect class="ch-cell-0" x="281.5" y="205.5" width="77.0" height="35.0"/>
+<rect class="ch-cell" x="281.5" y="205.5" width="77.0" height="35.0" style="fill-opacity:0.724"><title>Overs 16–18, required rate 8–10: 85% high pressure</title></rect>
+<text class="f-inv" x="320.0" y="227.5" text-anchor="middle">85%</text>
+<rect class="ch-cell-0" x="361.5" y="205.5" width="77.0" height="35.0"/>
+<rect class="ch-cell" x="361.5" y="205.5" width="77.0" height="35.0" style="fill-opacity:0.814"><title>Overs 16–18, required rate 10–12: 96% high pressure</title></rect>
+<text class="f-inv" x="400.0" y="227.5" text-anchor="middle">96%</text>
+<rect class="ch-cell-0" x="441.5" y="205.5" width="77.0" height="35.0"/>
+<rect class="ch-cell" x="441.5" y="205.5" width="77.0" height="35.0" style="fill-opacity:0.613"><title>Overs 16–18, required rate 12–15: 72% high pressure</title></rect>
+<text class="f-ink" x="480.0" y="227.5" text-anchor="middle">72%</text>
+<rect class="ch-cell-0" x="521.5" y="205.5" width="77.0" height="35.0"/>
+<rect class="ch-cell" x="521.5" y="205.5" width="77.0" height="35.0" style="fill-opacity:0.081"><title>Overs 16–18, required rate 15+: 10% high pressure</title></rect>
+<text class="f-t" x="560.0" y="227.5" text-anchor="middle">10%</text>
+<text class="f-l" x="108" y="266.0" text-anchor="end">19–20</text>
+<rect class="ch-cell-0" x="121.5" y="243.5" width="77.0" height="35.0"/>
+<rect class="ch-cell" x="121.5" y="243.5" width="77.0" height="35.0" style="fill-opacity:0.245"><title>Overs 19–20, required rate under 6: 29% high pressure</title></rect>
+<text class="f-ink" x="160.0" y="265.5" text-anchor="middle">29%</text>
+<rect class="ch-cell-0" x="201.5" y="243.5" width="77.0" height="35.0"/>
+<rect class="ch-cell" x="201.5" y="243.5" width="77.0" height="35.0" style="fill-opacity:0.738"><title>Overs 19–20, required rate 6–8: 87% high pressure</title></rect>
+<text class="f-inv" x="240.0" y="265.5" text-anchor="middle">87%</text>
+<rect class="ch-cell-0" x="281.5" y="243.5" width="77.0" height="35.0"/>
+<rect class="ch-cell" x="281.5" y="243.5" width="77.0" height="35.0" style="fill-opacity:0.850"><title>Overs 19–20, required rate 8–10: 100% high pressure</title></rect>
+<text class="f-inv" x="320.0" y="265.5" text-anchor="middle">100%</text>
+<rect class="ch-cell-0" x="361.5" y="243.5" width="77.0" height="35.0"/>
+<rect class="ch-cell" x="361.5" y="243.5" width="77.0" height="35.0" style="fill-opacity:0.850"><title>Overs 19–20, required rate 10–12: 100% high pressure</title></rect>
+<text class="f-inv" x="400.0" y="265.5" text-anchor="middle">100%</text>
+<rect class="ch-cell-0" x="441.5" y="243.5" width="77.0" height="35.0"/>
+<rect class="ch-cell" x="441.5" y="243.5" width="77.0" height="35.0" style="fill-opacity:0.823"><title>Overs 19–20, required rate 12–15: 97% high pressure</title></rect>
+<text class="f-inv" x="480.0" y="265.5" text-anchor="middle">97%</text>
+<rect class="ch-cell-0" x="521.5" y="243.5" width="77.0" height="35.0"/>
+<rect class="ch-cell" x="521.5" y="243.5" width="77.0" height="35.0" style="fill-opacity:0.231"><title>Overs 19–20, required rate 15+: 27% high pressure</title></rect>
+<text class="f-ink" x="560.0" y="265.5" text-anchor="middle">27%</text>
+</svg>
+      <p class="fig-cap">Figure 2. Share of chase deliveries that are high pressure, by over and by the required run rate before the ball. Pressure gathers where the chase is balanced, around 8 to 12 an over, and fills the whole band at the death. Above 15 an over it mostly disappears because the chase is usually gone; the last two overs are the exception, where 15 an over can mean ten off four balls.</p>
+    </div>
+<p>The side that comes out ahead on high-pressure balls goes on to win 98% of matches. The side ahead on ordinary balls wins 74% (637 matches compared). Part of that is mechanical, since win-value contributions add up to the result, so read it as a map of where matches are decided rather than independent proof.</p>
+<h2 id="no-choke"><span class="sec">&sect; 6</span>Nobody Chokes on Average</h2>
+<p>Here’s the first finding that changed our thinking. League-wide, performance on high-pressure balls is the same as on ordinary ones.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Legal balls</th>
+<th class="num">Ordinary</th>
+<th class="num">High pressure</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Strike rate</td>
+<td class="num">139.8</td>
+<td class="num">139.6</td>
+</tr>
+<tr>
+<td>Dot-ball rate</td>
+<td class="num">36.8%</td>
+<td class="num">37.3%</td>
+</tr>
+<tr>
+<td>Boundary rate</td>
+<td class="num">18.7%</td>
+<td class="num">19.0%</td>
+</tr>
+<tr>
+<td>Dismissals per ball</td>
+<td class="num">5.25%</td>
+<td class="num">5.40%</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>In the player model, the league-wide pressure coefficient is −0.003 for batters (standard error 0.007) and −0.006 for bowlers (standard error 0.007). That’s zero, within noise. Players as a group don’t fold. That fits Roberts and colleagues (2023), who found Test batters score faster in the nervous nineties with no rise in dismissals.</p>
+<p>So the index measures consequence, not difficulty, which is what we wanted. We’re asking who performs when it matters, not who performs when it’s hard.</p>
+<h2 id="scoring"><span class="sec">&sect; 7</span>Score a Ball the Way You’d Score a Trade</h2>
+<p>Each delivery needs a performance number. We score it against an average player in exactly the same state:</p>
+<div class="eq">
+  <div class="eq-tex">z_t = \frac{V(s_t + y_t) - \mu_t}{L_t}</div>
+  <span class="eq-num">(3)</span>
+</div>
+<p class="eq-note"><span class="m">y_t</span> is what the player actually produced on ball <span class="m">t</span>. Under the reference model, <span class="m">z</span> has mean 0 and variance 1 in every state.</p>
+<p>If you think in returns, it’s the excess return over a benchmark divided by ex-ante volatility. It puts a dot ball in the 19th over of a tight chase and a dot in the 4th over of a first innings on the same scale, so ordinary and pressure balls can be compared directly.</p>
+<p>Each player gets only what’s theirs. A batter is credited with runs off the bat and with dismissals the bowler is credited for; wides, byes and run-outs aren’t theirs. A bowler is charged runs off the bat plus wides and no-balls, and credited with caught, bowled, lbw, stumped and hit-wicket. Run-outs are charged to nobody, which is a known gap. We winsorise <span class="m">z</span> at ±6 and drop balls with leverage below <span class="m">10^{-4}</span>, because a ball that can’t move the match tells you nothing about the player.</p>
+<p>The core of it fits in a few lines:</p>
+<pre><code><span class="pre-lang">python</span>import numpy as np
+
+def leverage(q, v_next):
+    &quot;&quot;&quot;q: outcome probabilities for an average player, shape (balls, outcomes).
+    v_next: batting side's win probability after each outcome, same shape.&quot;&quot;&quot;
+    mu = (q * v_next).sum(axis=1)
+    L = np.sqrt((q * (v_next - mu[:, None]) ** 2).sum(axis=1))
+    return mu, L
+
+def ball_score(v_actual, mu, L):
+    # mean 0 and variance 1 under the reference model, in every match state
+    return (v_actual - mu) / L
+</code></pre>
+<h2 id="skill"><span class="sec">&sect; 8</span>Separating Skill From Luck Takes Shrinkage</h2>
+<p>This is the step that decides whether the ranking means anything.</p>
+<p>Per ball, the signal is tiny. After fitting, the residual variance of <span class="m">z</span> is about 1.0. The variance of usual batting skill across players is 0.005, and the variance of the extra pressure effect is 0.0019. In plain terms, the gap between a good and an average batter shows up as about 0.07 standard deviations per ball, and the pressure-specific part as about 0.04.</p>
+<p>A rough calculation shows what that means. To measure a batter’s usual skill with a reliability of 0.5, you need about 200 balls (1.0 / 0.005). To measure a pressure-specific effect with the same reliability, you need about 530 pressure balls (1.0 / 0.0019). Eligible batters have between 36 and 638, and the median is 181. That’s the fund-manager problem exactly: a short track record, a tiny edge per trade and a lot of noise. Rank on raw pressure averages and you mostly rank luck.</p>
+<div class="callout">
+<p class="callout-label">What reliability means here</p>
+<p>The share of the spread in players’ estimates that is real skill rather than noise. With true-skill variance <span class="m">\tau^2</span> and <span class="m">n</span> balls of unit-variance noise, it’s <span class="m">\tau^2 / (\tau^2 + 1/n)</span>, which reaches 0.5 at <span class="m">n = 1/\tau^2</span>.</p>
+</div>
+<p>So we fit a crossed random-effects model, separately for batters and bowlers:</p>
+<div class="eq">
+  <div class="eq-tex">z_t = \beta^{\top} x_t + a_i + u_i H_t + o_j + v_h + \varepsilon_t</div>
+  <span class="eq-num">(4)</span>
+</div>
+<ul>
+<li><span class="m">a_i</span> is the player’s usual skill.</li>
+<li><span class="m">u_i</span> is their extra effect on high-pressure balls, where <span class="m">H_t = 1</span>.</li>
+<li><span class="m">o_j</span> is the opponent: the bowler for a batter, the batter for a bowler.</li>
+<li><span class="m">v_h</span> is the venue.</li>
+<li><span class="m">x_t</span> holds fixed effects for pressure, an associate-nation opponent, and IPL versus T20I.</li>
+<li>Every ball carries a recency weight with a two-year half-life.</li>
+</ul>
+<p>We estimate the variances by restricted maximum likelihood and solve Henderson’s mixed-model equations directly. The effect is partial pooling: a player with 40 pressure balls gets pulled hard toward average, and one with 500 keeps far more of their record. It’s the same logic as James–Stein shrinkage of manager alphas, and it also adjusts for who you faced and where you played.</p>
+<h2 id="rank-on"><span class="sec">&sect; 9</span>What We Rank On</h2>
+<p>We don’t rank on <span class="m">u</span>, the pressure effect on its own. We rank on pressure value, the player’s expected value on a high-pressure ball. And we don’t use the point estimate. We use its 10th percentile:</p>
+<div class="eq">
+  <div class="eq-tex">A_i = a_i + u_i \qquad\quad K_i = A_i - 1.28\,\operatorname{sd}(A_i)</div>
+  <span class="eq-num">(5)</span>
+</div>
+<p>That’s ranking strategies by the lower bound of their Sharpe ratio instead of the headline number. A thin record with a great average gets a wide interval and a lower <span class="m">K</span>, and repeated evidence gets rewarded.</p>
+<p>We fit the model three times, with high pressure set at the top 10%, 20% and 30% of balls, and average the three values of <span class="m">K</span> into one score, <span class="m">\bar K</span>. Every top-10% ball is in all three sets, so the most extreme moments count three times and the next tier twice. It also means the ranking doesn’t hinge on one cut-off. We report scores in win-probability percentage points per 100 pressure balls, compared with an average player.</p>
+<p>The gates were fixed before we looked at a single name:</p>
+<ul>
+<li>Active since January 2025, with at least 10 matches.</li>
+<li>At least 30 pressure balls across 6 or more matches, and at least 60 ordinary balls across 6 or more.</li>
+<li>No single match holding more than 25% of a player’s pressure balls.</li>
+<li><span class="m">K</span> above zero.</li>
+<li><span class="m">K</span> still above zero after deleting the player’s best pressure match and re-solving the model. It’s the “drop your best trade” test: a record that rests on one night fails it.</li>
+<li>Less than 90% likely to be worse under pressure than usual.</li>
+</ul>
+<p>112 batters and 128 bowlers met the sample rules. 38 batters and 17 bowlers passed every gate.</p>
+<h2 id="reliability"><span class="sec">&sect; 10</span>Clutch Doesn’t Repeat. Quality Under Pressure Does.</h2>
+<p>If clutch were a stable trait, a player’s pressure effect in one half of their matches would predict it in the other half. We tested that directly. Split every player’s matches at random into two halves, fit the model on each half, correlate the two sets of estimates, and repeat ten times.</p>
+<div class="figure">
+<svg viewBox="0 0 640 338" role="img" aria-label="Split-half reliability. Usual skill and pressure value repeat at about 0.33 to 0.38; the clutch effect on its own repeats at about zero.">
+<rect class="ch-f-cc" x="270" y="8" width="12" height="12"/>
+<text class="f-t" x="288" y="18.5">batters (107)</text>
+<rect class="ch-f-id" x="430" y="8" width="12" height="12"/>
+<text class="f-t" x="448" y="18.5">bowlers (124)</text>
+<line class="ch-grid" x1="398.0" x2="398.0" y1="38.0" y2="310.0"/>
+<line class="ch-grid" x1="462.0" x2="462.0" y1="38.0" y2="310.0"/>
+<line class="ch-grid" x1="526.0" x2="526.0" y1="38.0" y2="310.0"/>
+<line class="ch-grid" x1="590.0" x2="590.0" y1="38.0" y2="310.0"/>
+<text class="ch-txt" x="270.0" y="328.0" text-anchor="middle">−0.1</text>
+<text class="ch-txt" x="334.0" y="328.0" text-anchor="middle">0</text>
+<text class="ch-txt" x="398.0" y="328.0" text-anchor="middle">0.1</text>
+<text class="ch-txt" x="462.0" y="328.0" text-anchor="middle">0.2</text>
+<text class="ch-txt" x="526.0" y="328.0" text-anchor="middle">0.3</text>
+<text class="ch-txt" x="590.0" y="328.0" text-anchor="middle">0.4</text>
+<text class="f-l" x="256" y="64.0" text-anchor="end">Usual skill</text>
+<rect class="ch-f-cc" x="334.0" y="46.0" width="228.5" height="14"><title>Usual skill, batters: 0.36</title></rect>
+<text class="f-t" x="568.5" y="57.0">0.36</text>
+<rect class="ch-f-id" x="334.0" y="63.0" width="242.6" height="14"><title>Usual skill, bowlers: 0.38</title></rect>
+<text class="f-t" x="582.6" y="74.0">0.38</text>
+<text class="f-l" x="256" y="118.0" text-anchor="end">Pressure value</text>
+<rect class="ch-f-cc" x="334.0" y="100.0" width="219.5" height="14"><title>Pressure value, batters: 0.34</title></rect>
+<text class="f-t" x="559.5" y="111.0">0.34</text>
+<rect class="ch-f-id" x="334.0" y="117.0" width="223.4" height="14"><title>Pressure value, bowlers: 0.35</title></rect>
+<text class="f-t" x="563.4" y="128.0">0.35</text>
+<text class="f-l" x="256" y="172.0" text-anchor="end">Pressure value, 3 cut-offs</text>
+<text class="f-t f-red" x="256" y="188.0" text-anchor="end">what we rank on</text>
+<rect class="ch-f-cc" x="334.0" y="154.0" width="213.8" height="14"><title>Pressure value, 3 cut-offs, batters: 0.33</title></rect>
+<text class="f-t" x="553.8" y="165.0">0.33</text>
+<rect class="ch-f-id" x="334.0" y="171.0" width="208.0" height="14"><title>Pressure value, 3 cut-offs, bowlers: 0.33</title></rect>
+<text class="f-t" x="548.0" y="182.0">0.33</text>
+<text class="f-l" x="256" y="226.0" text-anchor="end">Clutch effect on its own</text>
+<rect class="ch-f-cc" x="334.0" y="208.0" width="3.2" height="14"><title>Clutch effect on its own, batters: 0.01</title></rect>
+<text class="f-t" x="343.2" y="219.0">0.01</text>
+<rect class="ch-f-id" x="334.0" y="225.0" width="14.1" height="14"><title>Clutch effect on its own, bowlers: 0.02</title></rect>
+<text class="f-t" x="354.1" y="236.0">0.02</text>
+<text class="f-l" x="256" y="280.0" text-anchor="end">Raw pressure minus usual</text>
+<rect class="ch-f-cc" x="294.3" y="262.0" width="39.7" height="14"><title>Raw pressure minus usual, batters: −0.06</title></rect>
+<text class="f-t" x="340.0" y="273.0">−0.06</text>
+<rect class="ch-f-id" x="334.0" y="279.0" width="10.9" height="14"><title>Raw pressure minus usual, bowlers: 0.02</title></rect>
+<text class="f-t" x="350.9" y="290.0">0.02</text>
+<line class="ch-axis" x1="334.0" x2="334.0" y1="38.0" y2="310.0"/>
+</svg>
+      <p class="fig-cap">Figure 3. Correlation between the estimates from two random halves of each player's matches, averaged over ten splits. Near zero means one half says nothing about the other. The clutch effect sits at zero; pressure value repeats about as well as usual skill.</p>
+    </div>
+<p>The pressure-only effect doesn’t repeat. Whether a player beat their own usual level under pressure in one half of their matches tells you nothing about the other half. Being good under pressure repeats about as well as being good at all.</p>
+<p>A time split says the same thing. We fitted the model on matches before 2026 and asked how well it predicted each player’s 2026 performance on pressure balls. For batters, the correlation is 0.25 across 60 players; their raw pre-2026 pressure record manages 0.22. For bowlers it’s 0.19 against 0.06, across 73 players. The shrunk model beats the raw record in both roles, by a wide margin for bowlers.</p>
+<p>Adding the pressure effect on top of usual skill helps a little out of sample. The error reduction on 2026 pressure balls goes from 7.7 to 8.3 thousandths for batters and from 0.74 to 0.81 for bowlers, so we keep it, at the strength the data supports and no more.</p>
+<div class="figure">
+      <div class="fig-switch" role="group" aria-label="Choose batters or bowlers"><button type="button" aria-pressed="true" data-show="sc-bat">Batters</button><button type="button" aria-pressed="false" data-show="sc-bowl">Bowlers</button></div>
+      <p class="fig-hint">hover a point for the player</p>
+<svg id="sc-bat" viewBox="0 0 640 496" role="img" aria-label="Usual value against value under pressure for every eligible batters, with our top 10 highlighted">
+<line class="ch-grid" x1="82.6" x2="82.6" y1="40.0" y2="470.0"/>
+<text class="ch-txt" x="82.6" y="487.0" text-anchor="middle">−50</text>
+<line class="ch-grid" x1="175.7" x2="175.7" y1="40.0" y2="470.0"/>
+<text class="ch-txt" x="175.7" y="487.0" text-anchor="middle">−25</text>
+<line class="ch-grid" x1="268.8" x2="268.8" y1="40.0" y2="470.0"/>
+<text class="ch-txt" x="268.8" y="487.0" text-anchor="middle">0</text>
+<line class="ch-grid" x1="361.9" x2="361.9" y1="40.0" y2="470.0"/>
+<text class="ch-txt" x="361.9" y="487.0" text-anchor="middle">25</text>
+<line class="ch-grid" x1="455.0" x2="455.0" y1="40.0" y2="470.0"/>
+<text class="ch-txt" x="455.0" y="487.0" text-anchor="middle">50</text>
+<line class="ch-grid" x1="548.1" x2="548.1" y1="40.0" y2="470.0"/>
+<text class="ch-txt" x="548.1" y="487.0" text-anchor="middle">75</text>
+<line class="ch-grid" x1="64.0" x2="604.0" y1="441.3" y2="441.3"/>
+<text class="ch-txt" x="58.0" y="445.3" text-anchor="end">−50</text>
+<line class="ch-grid" x1="64.0" x2="604.0" y1="369.7" y2="369.7"/>
+<text class="ch-txt" x="58.0" y="373.7" text-anchor="end">−25</text>
+<line class="ch-grid" x1="64.0" x2="604.0" y1="298.0" y2="298.0"/>
+<text class="ch-txt" x="58.0" y="302.0" text-anchor="end">0</text>
+<line class="ch-grid" x1="64.0" x2="604.0" y1="226.3" y2="226.3"/>
+<text class="ch-txt" x="58.0" y="230.3" text-anchor="end">25</text>
+<line class="ch-grid" x1="64.0" x2="604.0" y1="154.7" y2="154.7"/>
+<text class="ch-txt" x="58.0" y="158.7" text-anchor="end">50</text>
+<line class="ch-grid" x1="64.0" x2="604.0" y1="83.0" y2="83.0"/>
+<text class="ch-txt" x="58.0" y="87.0" text-anchor="end">75</text>
+<line class="ch-axis" x1="64.0" x2="604.0" y1="470.0" y2="470.0"/>
+<line class="ch-axis" x1="64.0" x2="64.0" y1="40.0" y2="470.0"/>
+<line class="ch-ref" x1="64.0" y1="455.7" x2="604.0" y2="40.0"/>
+<text class="f-t" x="600.0" y="462.0" text-anchor="end">usual value &#8594;</text>
+<text class="f-t" x="70.0" y="52.0">&#8593; value on a high-pressure ball</text>
+<circle class="ch-f-id" cx="69.0" cy="14" r="3.5"/><text class="f-t" x="78.0" y="18">eligible</text>
+<circle class="ch-ring" cx="164.0" cy="14" r="4.5"/><text class="f-t" x="174.0" y="18">passes every gate</text>
+<circle class="ch-f-on" cx="326.0" cy="14" r="4.5"/><text class="f-t" x="336.0" y="18">our top 10</text>
+<line class="ch-ref" x1="436.0" x2="460.0" y1="14" y2="14"/><text class="f-t" x="466.0" y="18">same as usual</text>
+<circle class="ch-f-id" cx="413.0" cy="183.3" r="3.2"><title>Naman Dhir: usual 38.7, under pressure 40.0</title></circle>
+<circle class="ch-f-id" cx="329.2" cy="204.5" r="3.2"><title>Washington Sundar: usual 16.2, under pressure 32.6</title></circle>
+<circle class="ch-f-id" cx="366.0" cy="205.1" r="3.2"><title>Reeza Hendricks: usual 26.1, under pressure 32.4</title></circle>
+<circle class="ch-f-id" cx="347.8" cy="221.7" r="3.2"><title>Kamindu Mendis: usual 21.2, under pressure 26.6</title></circle>
+<circle class="ch-f-id" cx="338.8" cy="224.3" r="3.2"><title>Kusal Mendis: usual 18.8, under pressure 25.7</title></circle>
+<circle class="ch-f-id" cx="370.1" cy="208.0" r="3.2"><title>Sahibzada Farhan: usual 27.2, under pressure 31.4</title></circle>
+<circle class="ch-f-id" cx="395.4" cy="211.1" r="3.2"><title>Priyansh Arya: usual 34.0, under pressure 30.3</title></circle>
+<circle class="ch-f-id" cx="308.3" cy="232.1" r="3.2"><title>Jacob Bethell: usual 10.6, under pressure 23.0</title></circle>
+<circle class="ch-f-id" cx="411.8" cy="232.1" r="3.2"><title>Marcus Stoinis: usual 38.4, under pressure 23.0</title></circle>
+<circle class="ch-f-id" cx="340.7" cy="236.4" r="3.2"><title>David Miller: usual 19.3, under pressure 21.5</title></circle>
+<circle class="ch-f-id" cx="323.6" cy="237.5" r="3.2"><title>Towhid Hridoy: usual 14.7, under pressure 21.1</title></circle>
+<circle class="ch-f-id" cx="326.6" cy="214.3" r="3.2"><title>Sam Curran: usual 15.5, under pressure 29.2</title></circle>
+<circle class="ch-f-id" cx="397.7" cy="245.5" r="3.2"><title>Shai Hope: usual 34.6, under pressure 18.3</title></circle>
+<circle class="ch-f-id" cx="372.0" cy="228.1" r="3.2"><title>Ruturaj Gaikwad: usual 27.7, under pressure 24.4</title></circle>
+<circle class="ch-f-id" cx="329.5" cy="216.6" r="3.2"><title>Mohammad Nawaz: usual 16.3, under pressure 28.4</title></circle>
+<circle class="ch-f-id" cx="370.5" cy="234.4" r="3.2"><title>Dhruv Jurel: usual 27.3, under pressure 22.2</title></circle>
+<circle class="ch-f-id" cx="303.1" cy="228.1" r="3.2"><title>Jitesh Sharma: usual 9.2, under pressure 24.4</title></circle>
+<circle class="ch-f-id" cx="357.1" cy="251.6" r="3.2"><title>Quinton de Kock: usual 23.7, under pressure 16.2</title></circle>
+<circle class="ch-f-id" cx="344.1" cy="244.1" r="3.2"><title>Sikandar Raza: usual 20.2, under pressure 18.8</title></circle>
+<circle class="ch-f-id" cx="331.8" cy="242.4" r="3.2"><title>Ravindra Jadeja: usual 16.9, under pressure 19.4</title></circle>
+<circle class="ch-f-id" cx="351.5" cy="232.6" r="3.2"><title>Jonny Bairstow: usual 22.2, under pressure 22.8</title></circle>
+<circle class="ch-f-id" cx="305.3" cy="237.8" r="3.2"><title>Fakhar Zaman: usual 9.8, under pressure 21.0</title></circle>
+<circle class="ch-f-id" cx="329.2" cy="228.1" r="3.2"><title>M Shahrukh Khan: usual 16.2, under pressure 24.4</title></circle>
+<circle class="ch-f-id" cx="331.8" cy="246.4" r="3.2"><title>Liam Livingstone: usual 16.9, under pressure 18.0</title></circle>
+<circle class="ch-f-id" cx="361.2" cy="227.8" r="3.2"><title>Mohammad Nabi: usual 24.8, under pressure 24.5</title></circle>
+<circle class="ch-f-id" cx="381.7" cy="259.6" r="3.2"><title>Sanju Samson: usual 30.3, under pressure 13.4</title></circle>
+<circle class="ch-f-id" cx="330.3" cy="250.7" r="3.2"><title>Shimron Hetmyer: usual 16.5, under pressure 16.5</title></circle>
+<circle class="ch-f-id" cx="293.4" cy="260.4" r="3.2"><title>Rohit Sharma: usual 6.6, under pressure 13.1</title></circle>
+<circle class="ch-f-id" cx="340.3" cy="246.7" r="3.2"><title>Hardik Pandya: usual 19.2, under pressure 17.9</title></circle>
+<circle class="ch-f-id" cx="303.8" cy="235.2" r="3.2"><title>Kusal Perera: usual 9.4, under pressure 21.9</title></circle>
+<circle class="ch-f-id" cx="352.6" cy="254.4" r="3.2"><title>Travis Head: usual 22.5, under pressure 15.2</title></circle>
+<circle class="ch-f-id" cx="334.0" cy="243.2" r="3.2"><title>Ayush Badoni: usual 17.5, under pressure 19.1</title></circle>
+<circle class="ch-f-id" cx="339.2" cy="261.6" r="3.2"><title>Babar Azam: usual 18.9, under pressure 12.7</title></circle>
+<circle class="ch-f-id" cx="315.8" cy="245.0" r="3.2"><title>Nitish Rana: usual 12.6, under pressure 18.5</title></circle>
+<circle class="ch-f-id" cx="287.8" cy="241.5" r="3.2"><title>Salman Agha: usual 5.1, under pressure 19.7</title></circle>
+<circle class="ch-f-id" cx="294.9" cy="266.5" r="3.2"><title>Ajinkya Rahane: usual 7.0, under pressure 11.0</title></circle>
+<circle class="ch-f-id" cx="302.7" cy="260.7" r="3.2"><title>Dasun Shanaka: usual 9.1, under pressure 13.0</title></circle>
+<circle class="ch-f-id" cx="319.1" cy="249.3" r="3.2"><title>Mahendra Singh Dhoni: usual 13.5, under pressure 17.0</title></circle>
+<circle class="ch-f-id" cx="327.3" cy="280.5" r="3.2"><title>Sherfane Rutherford: usual 15.7, under pressure 6.1</title></circle>
+<circle class="ch-f-id" cx="297.5" cy="277.1" r="3.2"><title>Rishabh Pant: usual 7.7, under pressure 7.3</title></circle>
+<circle class="ch-f-id" cx="316.5" cy="266.8" r="3.2"><title>Nehal Wadhera: usual 12.8, under pressure 10.9</title></circle>
+<circle class="ch-f-id" cx="318.4" cy="256.7" r="3.2"><title>Asif Khan: usual 13.3, under pressure 14.4</title></circle>
+<circle class="ch-f-id" cx="299.0" cy="258.2" r="3.2"><title>Mohammad Saif Hassan: usual 8.1, under pressure 13.9</title></circle>
+<circle class="ch-f-id" cx="276.6" cy="255.9" r="3.2"><title>Devdutt Padikkal: usual 2.1, under pressure 14.7</title></circle>
+<circle class="ch-f-id" cx="318.4" cy="278.5" r="3.2"><title>Faf du Plessis: usual 13.3, under pressure 6.8</title></circle>
+<circle class="ch-f-id" cx="263.6" cy="273.1" r="3.2"><title>Parvez Emon: usual −1.4, under pressure 8.7</title></circle>
+<circle class="ch-f-id" cx="300.5" cy="266.5" r="3.2"><title>Rahul Tewatia: usual 8.5, under pressure 11.0</title></circle>
+<circle class="ch-f-id" cx="340.7" cy="271.3" r="3.2"><title>Aiden Markram: usual 19.3, under pressure 9.3</title></circle>
+<circle class="ch-f-id" cx="275.9" cy="279.1" r="3.2"><title>Liton Das: usual 1.9, under pressure 6.6</title></circle>
+<circle class="ch-f-id" cx="303.5" cy="281.7" r="3.2"><title>Ryan Burl: usual 9.3, under pressure 5.7</title></circle>
+<circle class="ch-f-id" cx="300.5" cy="289.4" r="3.2"><title>Devon Conway: usual 8.5, under pressure 3.0</title></circle>
+<circle class="ch-f-id" cx="300.9" cy="308.6" r="3.2"><title>Axar Patel: usual 8.6, under pressure −3.7</title></circle>
+<circle class="ch-f-id" cx="288.2" cy="280.5" r="3.2"><title>Harry Tector: usual 5.2, under pressure 6.1</title></circle>
+<circle class="ch-f-id" cx="272.6" cy="300.0" r="3.2"><title>Rachin Ravindra: usual 1.0, under pressure −0.7</title></circle>
+<circle class="ch-f-id" cx="281.9" cy="308.9" r="3.2"><title>Brandon King: usual 3.5, under pressure −3.8</title></circle>
+<circle class="ch-f-id" cx="287.4" cy="292.3" r="3.2"><title>William Jacks: usual 5.0, under pressure 2.0</title></circle>
+<circle class="ch-f-id" cx="273.3" cy="283.7" r="3.2"><title>Vijay Shankar: usual 1.2, under pressure 5.0</title></circle>
+<circle class="ch-f-id" cx="240.5" cy="327.0" r="3.2"><title>Jason Holder: usual −7.6, under pressure −10.1</title></circle>
+<circle class="ch-f-id" cx="253.9" cy="300.9" r="3.2"><title>Kyle Mayers: usual −4.0, under pressure −1.0</title></circle>
+<circle class="ch-f-id" cx="262.5" cy="294.0" r="3.2"><title>Rassie van der Dussen: usual −1.7, under pressure 1.4</title></circle>
+<circle class="ch-f-id" cx="274.8" cy="312.6" r="3.2"><title>Rahul Tripathi: usual 1.6, under pressure −5.1</title></circle>
+<circle class="ch-f-id" cx="229.7" cy="306.9" r="3.2"><title>Matthew Short: usual −10.5, under pressure −3.1</title></circle>
+<circle class="ch-f-id" cx="261.4" cy="313.5" r="3.2"><title>Roston Chase: usual −2.0, under pressure −5.4</title></circle>
+<circle class="ch-f-id" cx="245.0" cy="305.7" r="3.2"><title>Bhanuka Rajapaksa: usual −6.4, under pressure −2.7</title></circle>
+<circle class="ch-f-id" cx="245.0" cy="306.6" r="3.2"><title>Deepak Hooda: usual −6.4, under pressure −3.0</title></circle>
+<circle class="ch-f-id" cx="267.3" cy="333.5" r="3.2"><title>Saim Ayub: usual −0.4, under pressure −12.4</title></circle>
+<circle class="ch-f-id" cx="239.8" cy="330.4" r="3.2"><title>Rahmanullah Gurbaz: usual −7.8, under pressure −11.3</title></circle>
+<circle class="ch-f-id" cx="234.6" cy="337.0" r="3.2"><title>Paul Stirling: usual −9.2, under pressure −13.6</title></circle>
+<circle class="ch-f-id" cx="219.3" cy="331.3" r="3.2"><title>Tashinga Musekiwa: usual −13.3, under pressure −11.6</title></circle>
+<circle class="ch-f-id" cx="278.1" cy="343.3" r="3.2"><title>Charith Asalanka: usual 2.5, under pressure −15.8</title></circle>
+<circle class="ch-f-id" cx="205.9" cy="344.7" r="3.2"><title>Wanindu Hasaranga: usual −16.9, under pressure −16.3</title></circle>
+<circle class="ch-f-id" cx="248.3" cy="326.1" r="3.2"><title>Shardul Thakur: usual −5.5, under pressure −9.8</title></circle>
+<circle class="ch-f-id" cx="215.6" cy="351.9" r="3.2"><title>Clive Madande: usual −14.3, under pressure −18.8</title></circle>
+<circle class="ch-f-id" cx="85.6" cy="460.3" r="3.2"><title>Tadiwanashe Marumani: usual −49.2, under pressure −56.6</title></circle>
+<circle class="ch-ring" cx="561.9" cy="52.9" r="4.2"><title>Vaibhav Sooryavanshi: usual 78.7, under pressure 85.5</title></circle>
+<circle class="ch-ring" cx="476.3" cy="74.4" r="4.2"><title>Shreyas Iyer: usual 55.7, under pressure 78.0</title></circle>
+<circle class="ch-ring" cx="515.4" cy="61.2" r="4.2"><title>Heinrich Klaasen: usual 66.2, under pressure 82.6</title></circle>
+<circle class="ch-ring" cx="531.4" cy="95.3" r="4.2"><title>Abhishek Sharma: usual 70.5, under pressure 70.7</title></circle>
+<circle class="ch-ring" cx="458.8" cy="109.4" r="4.2"><title>Suryakumar Yadav: usual 51.0, under pressure 65.8</title></circle>
+<circle class="ch-ring" cx="469.6" cy="154.1" r="4.2"><title>Harry Brook: usual 53.9, under pressure 50.2</title></circle>
+<circle class="ch-ring" cx="417.4" cy="174.4" r="4.2"><title>Shubman Gill: usual 39.9, under pressure 43.1</title></circle>
+<circle class="ch-ring" cx="412.2" cy="160.4" r="4.2"><title>Mitchell Marsh: usual 38.5, under pressure 48.0</title></circle>
+<circle class="ch-ring" cx="461.4" cy="147.5" r="4.2"><title>Shashank Singh: usual 51.7, under pressure 52.5</title></circle>
+<circle class="ch-ring" cx="427.1" cy="159.3" r="4.2"><title>Rashid Khan: usual 42.5, under pressure 48.4</title></circle>
+<circle class="ch-ring" cx="395.1" cy="177.6" r="4.2"><title>Rinku Singh: usual 33.9, under pressure 42.0</title></circle>
+<circle class="ch-ring" cx="411.5" cy="145.5" r="4.2"><title>Virat Kohli: usual 38.3, under pressure 53.2</title></circle>
+<circle class="ch-ring" cx="412.6" cy="165.0" r="4.2"><title>Josh Inglis: usual 38.6, under pressure 46.4</title></circle>
+<circle class="ch-ring" cx="469.6" cy="173.6" r="4.2"><title>Rajat Patidar: usual 53.9, under pressure 43.4</title></circle>
+<circle class="ch-ring" cx="398.4" cy="181.0" r="4.2"><title>Lokesh Rahul: usual 34.8, under pressure 40.8</title></circle>
+<circle class="ch-ring" cx="450.2" cy="174.7" r="4.2"><title>Romario Shepherd: usual 48.7, under pressure 43.0</title></circle>
+<circle class="ch-ring" cx="402.5" cy="194.2" r="4.2"><title>Tristan Stubbs: usual 35.9, under pressure 36.2</title></circle>
+<circle class="ch-ring" cx="334.7" cy="203.7" r="4.2"><title>Yashasvi Jaiswal: usual 17.7, under pressure 32.9</title></circle>
+<circle class="ch-ring" cx="427.5" cy="210.0" r="4.2"><title>Jos Buttler: usual 42.6, under pressure 30.7</title></circle>
+<circle class="ch-ring" cx="470.3" cy="155.0" r="4.2"><title>Andre Russell: usual 54.1, under pressure 49.9</title></circle>
+<circle class="ch-ring" cx="395.8" cy="208.8" r="4.2"><title>Nicholas Pooran: usual 34.1, under pressure 31.1</title></circle>
+<circle class="ch-ring" cx="402.2" cy="186.2" r="4.2"><title>Cameron Green: usual 35.8, under pressure 39.0</title></circle>
+<circle class="ch-ring" cx="357.1" cy="209.7" r="4.2"><title>Rovman Powell: usual 23.7, under pressure 30.8</title></circle>
+<circle class="ch-ring" cx="409.2" cy="206.3" r="4.2"><title>Shivam Dube: usual 37.7, under pressure 32.0</title></circle>
+<circle class="ch-ring" cx="373.5" cy="195.9" r="4.2"><title>Muhammad Waseem: usual 28.1, under pressure 35.6</title></circle>
+<circle class="ch-ring" cx="393.2" cy="194.2" r="4.2"><title>Daryl Mitchell: usual 33.4, under pressure 36.2</title></circle>
+<circle class="ch-ring" cx="383.5" cy="206.3" r="4.2"><title>Riyan Parag: usual 30.8, under pressure 32.0</title></circle>
+<circle class="ch-ring" cx="345.2" cy="196.8" r="4.2"><title>Tim Seifert: usual 20.5, under pressure 35.3</title></circle>
+<circle class="ch-f-on" cx="472.9" cy="101.9" r="4.5"><title>Ashutosh Sharma: usual 54.8, under pressure 68.4, our #1</title></circle>
+<circle class="ch-f-on" cx="518.0" cy="116.3" r="4.5"><title>Tim David: usual 66.9, under pressure 63.4, our #2</title></circle>
+<circle class="ch-f-on" cx="461.0" cy="140.3" r="4.5"><title>Namboori Tilak Varma: usual 51.6, under pressure 55.0, our #3</title></circle>
+<circle class="ch-f-on" cx="438.6" cy="138.9" r="4.5"><title>Phil Salt: usual 45.6, under pressure 55.5, our #4</title></circle>
+<circle class="ch-f-on" cx="363.8" cy="151.5" r="4.5"><title>Prabhsimran Singh: usual 25.5, under pressure 51.1, our #5</title></circle>
+<circle class="ch-f-on" cx="428.2" cy="161.5" r="4.5"><title>Sai Sudharsan: usual 42.8, under pressure 47.6, our #6</title></circle>
+<circle class="ch-f-on" cx="465.8" cy="146.9" r="4.5"><title>Glenn Phillips: usual 52.9, under pressure 52.7, our #7</title></circle>
+<circle class="ch-f-on" cx="429.0" cy="151.2" r="4.5"><title>Ishan Kishan: usual 43.0, under pressure 51.2, our #8</title></circle>
+<circle class="ch-f-on" cx="356.0" cy="186.5" r="4.5"><title>Pathum Nissanka: usual 23.4, under pressure 38.9, our #9</title></circle>
+<circle class="ch-f-on" cx="367.1" cy="178.7" r="4.5"><title>Ryan Rickelton: usual 26.4, under pressure 41.6, our #10</title></circle>
+<text class="ch-on-t" x="466.9" y="93.9" text-anchor="end" style="font-size:13.5px">Ashutosh</text>
+<text class="ch-on-t" x="526.0" y="120.8" text-anchor="start" style="font-size:13.5px">Tim David</text>
+<text class="ch-on-t" x="355.8" y="156.0" text-anchor="end" style="font-size:13.5px">Prabhsimran</text>
+<line class="ch-flow" style="stroke-width:0.8" x1="458.6" y1="135.4" x2="450.0" y2="117.8"/>
+<text class="ch-on-t" x="448.0" y="122.3" text-anchor="end" style="font-size:13.5px">Tilak Varma</text>
+<text class="ch-on-t" x="350.0" y="178.5" text-anchor="end" style="font-size:13.5px">Nissanka</text>
+<text class="ch-id-t" x="555.9" y="44.9" text-anchor="end" style="font-size:13.5px">Sooryavanshi</text>
+<text class="ch-id-t" x="507.4" y="65.7" text-anchor="end" style="font-size:13.5px">Klaasen</text>
+<text class="ch-id-t" x="482.3" y="91.4" text-anchor="start" style="font-size:13.5px">Iyer</text>
+<text class="ch-id-t" x="539.4" y="99.8" text-anchor="start" style="font-size:13.5px">Abhishek</text>
+</svg>
+<svg id="sc-bowl" viewBox="0 0 640 496" style="display:none" role="img" aria-label="Usual value against value under pressure for every eligible bowlers, with our top 10 highlighted">
+<line class="ch-grid" x1="131.5" x2="131.5" y1="40.0" y2="470.0"/>
+<text class="ch-txt" x="131.5" y="487.0" text-anchor="middle">−20</text>
+<line class="ch-grid" x1="266.5" x2="266.5" y1="40.0" y2="470.0"/>
+<text class="ch-txt" x="266.5" y="487.0" text-anchor="middle">0</text>
+<line class="ch-grid" x1="401.5" x2="401.5" y1="40.0" y2="470.0"/>
+<text class="ch-txt" x="401.5" y="487.0" text-anchor="middle">20</text>
+<line class="ch-grid" x1="536.5" x2="536.5" y1="40.0" y2="470.0"/>
+<text class="ch-txt" x="536.5" y="487.0" text-anchor="middle">40</text>
+<line class="ch-grid" x1="64.0" x2="604.0" y1="422.2" y2="422.2"/>
+<text class="ch-txt" x="58.0" y="426.2" text-anchor="end">−20</text>
+<line class="ch-grid" x1="64.0" x2="604.0" y1="326.7" y2="326.7"/>
+<text class="ch-txt" x="58.0" y="330.7" text-anchor="end">0</text>
+<line class="ch-grid" x1="64.0" x2="604.0" y1="231.1" y2="231.1"/>
+<text class="ch-txt" x="58.0" y="235.1" text-anchor="end">20</text>
+<line class="ch-grid" x1="64.0" x2="604.0" y1="135.6" y2="135.6"/>
+<text class="ch-txt" x="58.0" y="139.6" text-anchor="end">40</text>
+<line class="ch-axis" x1="64.0" x2="604.0" y1="470.0" y2="470.0"/>
+<line class="ch-axis" x1="64.0" x2="64.0" y1="40.0" y2="470.0"/>
+<line class="ch-ref" x1="64.0" y1="470.0" x2="604.0" y2="87.8"/>
+<text class="f-t" x="600.0" y="462.0" text-anchor="end">usual value &#8594;</text>
+<text class="f-t" x="70.0" y="52.0">&#8593; value on a high-pressure ball</text>
+<circle class="ch-f-id" cx="69.0" cy="14" r="3.5"/><text class="f-t" x="78.0" y="18">eligible</text>
+<circle class="ch-ring" cx="164.0" cy="14" r="4.5"/><text class="f-t" x="174.0" y="18">passes every gate</text>
+<circle class="ch-f-on" cx="326.0" cy="14" r="4.5"/><text class="f-t" x="336.0" y="18">our top 10</text>
+<line class="ch-ref" x1="436.0" x2="460.0" y1="14" y2="14"/><text class="f-t" x="466.0" y="18">same as usual</text>
+<circle class="ch-f-id" cx="419.1" cy="199.1" r="3.2"><title>Jofra Archer: usual 22.6, under pressure 26.7</title></circle>
+<circle class="ch-f-id" cx="390.0" cy="223.5" r="3.2"><title>Saim Ayub: usual 18.3, under pressure 21.6</title></circle>
+<circle class="ch-f-id" cx="408.2" cy="241.1" r="3.2"><title>Shaheen Afridi: usual 21.0, under pressure 17.9</title></circle>
+<circle class="ch-f-id" cx="341.4" cy="246.9" r="3.2"><title>Yuzvendra Chahal: usual 11.1, under pressure 16.7</title></circle>
+<circle class="ch-f-id" cx="442.0" cy="159.4" r="3.2"><title>Bhuvneshwar Kumar: usual 26.0, under pressure 35.0</title></circle>
+<circle class="ch-f-id" cx="417.7" cy="199.1" r="3.2"><title>Lungi Ngidi: usual 22.4, under pressure 26.7</title></circle>
+<circle class="ch-f-id" cx="361.7" cy="272.7" r="3.2"><title>Arshdeep Singh: usual 14.1, under pressure 11.3</title></circle>
+<circle class="ch-f-id" cx="377.9" cy="270.3" r="3.2"><title>Jacob Duffy: usual 16.5, under pressure 11.8</title></circle>
+<circle class="ch-f-id" cx="379.9" cy="207.7" r="3.2"><title>Ravindra Jadeja: usual 16.8, under pressure 24.9</title></circle>
+<circle class="ch-f-id" cx="383.9" cy="251.2" r="3.2"><title>Kagiso Rabada: usual 17.4, under pressure 15.8</title></circle>
+<circle class="ch-f-id" cx="350.9" cy="231.1" r="3.2"><title>Lockie Ferguson: usual 12.5, under pressure 20.0</title></circle>
+<circle class="ch-f-id" cx="453.5" cy="235.4" r="3.2"><title>Mohsin Khan: usual 27.7, under pressure 19.1</title></circle>
+<circle class="ch-f-id" cx="452.1" cy="186.2" r="3.2"><title>William Jacks: usual 27.5, under pressure 29.4</title></circle>
+<circle class="ch-f-id" cx="365.1" cy="242.6" r="3.2"><title>Adil Rashid: usual 14.6, under pressure 17.6</title></circle>
+<circle class="ch-f-id" cx="376.5" cy="263.1" r="3.2"><title>Jason Holder: usual 16.3, under pressure 13.3</title></circle>
+<circle class="ch-f-id" cx="323.2" cy="277.0" r="3.2"><title>Trent Boult: usual 8.4, under pressure 10.4</title></circle>
+<circle class="ch-f-id" cx="366.4" cy="233.5" r="3.2"><title>Matheesha Pathirana: usual 14.8, under pressure 19.5</title></circle>
+<circle class="ch-f-id" cx="317.8" cy="286.1" r="3.2"><title>Ravichandran Ashwin: usual 7.6, under pressure 8.5</title></circle>
+<circle class="ch-f-id" cx="342.1" cy="288.4" r="3.2"><title>Mohammed Siraj: usual 11.2, under pressure 8.0</title></circle>
+<circle class="ch-f-id" cx="371.1" cy="244.0" r="3.2"><title>Adam Zampa: usual 15.5, under pressure 17.3</title></circle>
+<circle class="ch-f-id" cx="315.1" cy="287.0" r="3.2"><title>Sikandar Raza: usual 7.2, under pressure 8.3</title></circle>
+<circle class="ch-f-id" cx="344.8" cy="274.1" r="3.2"><title>Matthew Humphreys: usual 11.6, under pressure 11.0</title></circle>
+<circle class="ch-f-id" cx="284.1" cy="266.0" r="3.2"><title>Richard Ngarava: usual 2.6, under pressure 12.7</title></circle>
+<circle class="ch-f-id" cx="413.6" cy="235.4" r="3.2"><title>Abbas Afridi: usual 21.8, under pressure 19.1</title></circle>
+<circle class="ch-f-id" cx="338.7" cy="245.9" r="3.2"><title>Eshan Malinga: usual 10.7, under pressure 16.9</title></circle>
+<circle class="ch-f-id" cx="337.4" cy="271.7" r="3.2"><title>Haris Rauf: usual 10.5, under pressure 11.5</title></circle>
+<circle class="ch-f-id" cx="317.1" cy="251.2" r="3.2"><title>Moeen Ali: usual 7.5, under pressure 15.8</title></circle>
+<circle class="ch-f-id" cx="435.2" cy="242.6" r="3.2"><title>Blessing Muzarabani: usual 25.0, under pressure 17.6</title></circle>
+<circle class="ch-f-id" cx="348.9" cy="277.5" r="3.2"><title>Benjamin Sears: usual 12.2, under pressure 10.3</title></circle>
+<circle class="ch-f-id" cx="294.9" cy="281.8" r="3.2"><title>Gudakesh Motie: usual 4.2, under pressure 9.4</title></circle>
+<circle class="ch-f-id" cx="448.8" cy="269.3" r="3.2"><title>Noor Ahmad: usual 27.0, under pressure 12.0</title></circle>
+<circle class="ch-f-id" cx="267.9" cy="308.0" r="3.2"><title>Mohammed Shami: usual 0.2, under pressure 3.9</title></circle>
+<circle class="ch-f-id" cx="332.6" cy="282.2" r="3.2"><title>Deepak Chahar: usual 9.8, under pressure 9.3</title></circle>
+<circle class="ch-f-id" cx="308.4" cy="296.6" r="3.2"><title>Prasidh Krishna: usual 6.2, under pressure 6.3</title></circle>
+<circle class="ch-f-id" cx="309.0" cy="268.4" r="3.2"><title>Gerald Coetzee: usual 6.3, under pressure 12.2</title></circle>
+<circle class="ch-f-id" cx="295.5" cy="296.6" r="3.2"><title>Glenn Maxwell: usual 4.3, under pressure 6.3</title></circle>
+<circle class="ch-f-id" cx="297.6" cy="335.3" r="3.2"><title>Maheesh Theekshana: usual 4.6, under pressure −1.8</title></circle>
+<circle class="ch-f-id" cx="283.4" cy="299.9" r="3.2"><title>Harshit Rana: usual 2.5, under pressure 5.6</title></circle>
+<circle class="ch-f-id" cx="240.2" cy="329.1" r="3.2"><title>Avesh Khan: usual −3.9, under pressure −0.5</title></circle>
+<circle class="ch-f-id" cx="246.2" cy="333.8" r="3.2"><title>FazalHaq Farooqi: usual −3.0, under pressure −1.5</title></circle>
+<circle class="ch-f-id" cx="328.6" cy="298.5" r="3.2"><title>Gareth Delany: usual 9.2, under pressure 5.9</title></circle>
+<circle class="ch-f-id" cx="300.9" cy="324.8" r="3.2"><title>Mark Adair: usual 5.1, under pressure 0.4</title></circle>
+<circle class="ch-f-id" cx="253.0" cy="377.3" r="3.2"><title>Andre Russell: usual −2.0, under pressure −10.6</title></circle>
+<circle class="ch-f-id" cx="290.1" cy="313.3" r="3.2"><title>Spencer Johnson: usual 3.5, under pressure 2.8</title></circle>
+<circle class="ch-f-id" cx="272.6" cy="302.3" r="3.2"><title>Taskin Ahmed: usual 0.9, under pressure 5.1</title></circle>
+<circle class="ch-f-id" cx="372.5" cy="277.5" r="3.2"><title>Craig Young: usual 15.7, under pressure 10.3</title></circle>
+<circle class="ch-f-id" cx="247.6" cy="314.2" r="3.2"><title>Michael Bracewell: usual −2.8, under pressure 2.6</title></circle>
+<circle class="ch-f-id" cx="314.4" cy="285.6" r="3.2"><title>Anshul Kamboj: usual 7.1, under pressure 8.6</title></circle>
+<circle class="ch-f-id" cx="291.5" cy="337.2" r="3.2"><title>Harshal Patel: usual 3.7, under pressure −2.2</title></circle>
+<circle class="ch-f-id" cx="323.2" cy="349.1" r="3.2"><title>Ravi Bishnoi: usual 8.4, under pressure −4.7</title></circle>
+<circle class="ch-f-id" cx="358.3" cy="279.4" r="3.2"><title>Mahedi Hasan: usual 13.6, under pressure 9.9</title></circle>
+<circle class="ch-f-id" cx="292.8" cy="325.2" r="3.2"><title>Brijesh Sharma: usual 3.9, under pressure 0.3</title></circle>
+<circle class="ch-f-id" cx="250.3" cy="318.1" r="3.2"><title>Mohit Sharma: usual −2.4, under pressure 1.8</title></circle>
+<circle class="ch-f-id" cx="232.1" cy="325.7" r="3.2"><title>Digvesh Rathi: usual −5.1, under pressure 0.2</title></circle>
+<circle class="ch-f-id" cx="282.7" cy="306.6" r="3.2"><title>Yash Dayal: usual 2.4, under pressure 4.2</title></circle>
+<circle class="ch-f-id" cx="180.1" cy="336.7" r="3.2"><title>Shoriful Islam: usual −12.8, under pressure −2.1</title></circle>
+<circle class="ch-f-id" cx="326.6" cy="303.3" r="3.2"><title>Joshua Little: usual 8.9, under pressure 4.9</title></circle>
+<circle class="ch-f-id" cx="313.1" cy="301.3" r="3.2"><title>Azmatullah Omarzai: usual 6.9, under pressure 5.3</title></circle>
+<circle class="ch-f-id" cx="255.7" cy="336.7" r="3.2"><title>Khaleel Ahmed: usual −1.6, under pressure −2.1</title></circle>
+<circle class="ch-f-id" cx="313.8" cy="344.3" r="3.2"><title>Rahul Chahar: usual 7.0, under pressure −3.7</title></circle>
+<circle class="ch-f-id" cx="188.9" cy="341.0" r="3.2"><title>Mohammad Rishad Hossain: usual −11.5, under pressure −3.0</title></circle>
+<circle class="ch-f-id" cx="312.4" cy="335.7" r="3.2"><title>Adam Milne: usual 6.8, under pressure −1.9</title></circle>
+<circle class="ch-f-id" cx="372.5" cy="296.6" r="3.2"><title>Roston Chase: usual 15.7, under pressure 6.3</title></circle>
+<circle class="ch-f-id" cx="311.1" cy="345.8" r="3.2"><title>Kartik Tyagi: usual 6.6, under pressure −4.0</title></circle>
+<circle class="ch-f-id" cx="217.2" cy="401.2" r="3.2"><title>Hardik Pandya: usual −7.3, under pressure −15.6</title></circle>
+<circle class="ch-f-id" cx="221.3" cy="349.1" r="3.2"><title>Hasan Mahmud: usual −6.7, under pressure −4.7</title></circle>
+<circle class="ch-f-id" cx="235.4" cy="336.7" r="3.2"><title>Brad Evans: usual −4.6, under pressure −2.1</title></circle>
+<circle class="ch-f-id" cx="215.9" cy="348.2" r="3.2"><title>Yash Thakur: usual −7.5, under pressure −4.5</title></circle>
+<circle class="ch-f-id" cx="371.1" cy="322.4" r="3.2"><title>Prince Yadav: usual 15.5, under pressure 0.9</title></circle>
+<circle class="ch-f-id" cx="139.6" cy="440.9" r="3.2"><title>Marcus Stoinis: usual −18.8, under pressure −23.9</title></circle>
+<circle class="ch-f-id" cx="243.6" cy="355.3" r="3.2"><title>Sandeep Sharma: usual −3.4, under pressure −6.0</title></circle>
+<circle class="ch-f-id" cx="266.5" cy="369.7" r="3.2"><title>Mukesh Kumar: usual 0.0, under pressure −9.0</title></circle>
+<circle class="ch-f-id" cx="251.7" cy="354.4" r="3.2"><title>Xavier Bartlett: usual −2.2, under pressure −5.8</title></circle>
+<circle class="ch-f-id" cx="273.9" cy="312.3" r="3.2"><title>Ishant Sharma: usual 1.1, under pressure 3.0</title></circle>
+<circle class="ch-f-id" cx="290.1" cy="350.6" r="3.2"><title>T Natarajan: usual 3.5, under pressure −5.0</title></circle>
+<circle class="ch-f-id" cx="233.4" cy="359.2" r="3.2"><title>Shadab Khan: usual −4.9, under pressure −6.8</title></circle>
+<circle class="ch-f-id" cx="82.2" cy="423.7" r="3.2"><title>Romario Shepherd: usual −27.3, under pressure −20.3</title></circle>
+<circle class="ch-f-id" cx="208.4" cy="365.4" r="3.2"><title>Cameron Green: usual −8.6, under pressure −8.1</title></circle>
+<circle class="ch-f-id" cx="258.4" cy="329.1" r="3.2"><title>Jimmy Neesham: usual −1.2, under pressure −0.5</title></circle>
+<circle class="ch-f-id" cx="215.2" cy="385.9" r="3.2"><title>Shardul Thakur: usual −7.6, under pressure −12.4</title></circle>
+<circle class="ch-f-id" cx="261.8" cy="345.8" r="3.2"><title>Suyash Sharma: usual −0.7, under pressure −4.0</title></circle>
+<circle class="ch-f-id" cx="203.1" cy="387.8" r="3.2"><title>Sam Curran: usual −9.4, under pressure −12.8</title></circle>
+<circle class="ch-f-id" cx="180.1" cy="382.1" r="3.2"><title>Dasun Shanaka: usual −12.8, under pressure −11.6</title></circle>
+<circle class="ch-f-id" cx="314.4" cy="354.4" r="3.2"><title>Dushmantha Chameera: usual 7.1, under pressure −5.8</title></circle>
+<circle class="ch-f-id" cx="217.9" cy="383.5" r="3.2"><title>Tushar Deshpande: usual −7.2, under pressure −11.9</title></circle>
+<circle class="ch-f-id" cx="261.1" cy="369.2" r="3.2"><title>Mitchell Starc: usual −0.8, under pressure −8.9</title></circle>
+<circle class="ch-f-id" cx="244.2" cy="335.7" r="3.2"><title>Reece Topley: usual −3.3, under pressure −1.9</title></circle>
+<circle class="ch-f-id" cx="270.6" cy="342.0" r="3.2"><title>Vaibhav Arora: usual 0.6, under pressure −3.2</title></circle>
+<circle class="ch-f-id" cx="232.8" cy="365.4" r="3.2"><title>Obed McCoy: usual −5.0, under pressure −8.1</title></circle>
+<circle class="ch-f-id" cx="212.5" cy="389.3" r="3.2"><title>Ish Sodhi: usual −8.0, under pressure −13.1</title></circle>
+<circle class="ch-f-id" cx="197.7" cy="352.5" r="3.2"><title>Naseem Shah: usual −10.2, under pressure −5.4</title></circle>
+<circle class="ch-f-id" cx="257.7" cy="368.2" r="3.2"><title>Liam Livingstone: usual −1.3, under pressure −8.7</title></circle>
+<circle class="ch-f-id" cx="197.0" cy="372.5" r="3.2"><title>Alzarri Joseph: usual −10.3, under pressure −9.6</title></circle>
+<circle class="ch-f-id" cx="219.2" cy="373.0" r="3.2"><title>Nandre Burger: usual −7.0, under pressure −9.7</title></circle>
+<circle class="ch-f-id" cx="286.8" cy="388.8" r="3.2"><title>Marco Jansen: usual 3.0, under pressure −13.0</title></circle>
+<circle class="ch-f-id" cx="282.7" cy="346.3" r="3.2"><title>Jaydev Unadkat: usual 2.4, under pressure −4.1</title></circle>
+<circle class="ch-f-id" cx="162.6" cy="399.8" r="3.2"><title>Mohammad Nabi: usual −15.4, under pressure −15.3</title></circle>
+<circle class="ch-f-id" cx="185.5" cy="384.5" r="3.2"><title>Barry McCarthy: usual −12.0, under pressure −12.1</title></circle>
+<circle class="ch-f-id" cx="138.2" cy="412.2" r="3.2"><title>Anrich Nortje: usual −19.0, under pressure −17.9</title></circle>
+<circle class="ch-f-id" cx="153.8" cy="401.2" r="3.2"><title>Arshad Khan: usual −16.7, under pressure −15.6</title></circle>
+<circle class="ch-f-id" cx="182.8" cy="421.7" r="3.2"><title>Tanzim Sakib: usual −12.4, under pressure −19.9</title></circle>
+<circle class="ch-f-id" cx="134.2" cy="422.2" r="3.2"><title>Benjamin White: usual −19.6, under pressure −20.0</title></circle>
+<circle class="ch-f-id" cx="163.9" cy="454.2" r="3.2"><title>Kyle Jamieson: usual −15.2, under pressure −26.7</title></circle>
+<circle class="ch-f-id" cx="122.7" cy="459.5" r="3.2"><title>Abhishek Sharma: usual −21.3, under pressure −27.8</title></circle>
+<circle class="ch-f-id" cx="118.7" cy="437.5" r="3.2"><title>Akash Deep: usual −21.9, under pressure −23.2</title></circle>
+<circle class="ch-f-id" cx="114.6" cy="449.9" r="3.2"><title>Fareed Malik: usual −22.5, under pressure −25.8</title></circle>
+<circle class="ch-f-id" cx="74.8" cy="463.8" r="3.2"><title>Shahbaz Ahmed: usual −28.4, under pressure −28.7</title></circle>
+<circle class="ch-f-id" cx="167.3" cy="455.2" r="3.2"><title>Curtis Campher: usual −14.7, under pressure −26.9</title></circle>
+<circle class="ch-f-id" cx="156.5" cy="460.4" r="3.2"><title>Matt Henry: usual −16.3, under pressure −28.0</title></circle>
+<circle class="ch-ring" cx="577.7" cy="65.3" r="4.2"><title>Sunil Narine: usual 46.1, under pressure 54.7</title></circle>
+<circle class="ch-ring" cx="492.6" cy="117.4" r="4.2"><title>Rashid Khan: usual 33.5, under pressure 43.8</title></circle>
+<circle class="ch-ring" cx="465.6" cy="148.5" r="4.2"><title>Mohammad Nawaz: usual 29.5, under pressure 37.3</title></circle>
+<circle class="ch-ring" cx="427.1" cy="156.6" r="4.2"><title>Sufiyan Muqeem: usual 23.8, under pressure 35.6</title></circle>
+<circle class="ch-ring" cx="434.6" cy="158.0" r="4.2"><title>Abrar Ahmed: usual 24.9, under pressure 35.3</title></circle>
+<circle class="ch-ring" cx="392.1" cy="171.4" r="4.2"><title>Axar Patel: usual 18.6, under pressure 32.5</title></circle>
+<circle class="ch-ring" cx="526.4" cy="151.3" r="4.2"><title>Jasprit Bumrah: usual 38.5, under pressure 36.7</title></circle>
+<circle class="ch-ring" cx="384.6" cy="185.7" r="4.2"><title>Patrick Cummins: usual 17.5, under pressure 29.5</title></circle>
+<circle class="ch-ring" cx="483.9" cy="184.8" r="4.2"><title>Mustafizur Rahman: usual 32.2, under pressure 29.7</title></circle>
+<circle class="ch-f-on" cx="340.1" cy="223.9" r="4.5"><title>Mujeeb Ur Rahman: usual 10.9, under pressure 21.5, our #9</title></circle>
+<circle class="ch-f-on" cx="413.6" cy="182.4" r="4.5"><title>Harpreet Brar: usual 21.8, under pressure 30.2, our #10</title></circle>
+<circle class="ch-f-on" cx="504.8" cy="107.8" r="4.5"><title>Josh Hazlewood: usual 35.3, under pressure 45.8, our #1</title></circle>
+<circle class="ch-f-on" cx="531.8" cy="123.1" r="4.5"><title>Varun Chakravarthy: usual 39.3, under pressure 42.6, our #2</title></circle>
+<circle class="ch-f-on" cx="487.9" cy="131.7" r="4.5"><title>Kuldeep Yadav: usual 32.8, under pressure 40.8, our #3</title></circle>
+<circle class="ch-f-on" cx="396.8" cy="152.8" r="4.5"><title>Krunal Pandya: usual 19.3, under pressure 36.4, our #4</title></circle>
+<circle class="ch-f-on" cx="489.2" cy="114.5" r="4.5"><title>Wanindu Hasaranga: usual 33.0, under pressure 44.4, our #5</title></circle>
+<circle class="ch-f-on" cx="444.7" cy="165.7" r="4.5"><title>Nathan Ellis: usual 26.4, under pressure 33.7, our #6</title></circle>
+<circle class="ch-f-on" cx="424.4" cy="182.4" r="4.5"><title>Mitchell Santner: usual 23.4, under pressure 30.2, our #7</title></circle>
+<circle class="ch-f-on" cx="318.5" cy="200.1" r="4.5"><title>Akeal Hosein: usual 7.7, under pressure 26.5, our #8</title></circle>
+<text class="ch-on-t" x="512.8" y="112.3" text-anchor="start" style="font-size:13.5px">Hazlewood</text>
+<text class="ch-on-t" x="537.8" y="140.1" text-anchor="start" style="font-size:13.5px">Varun</text>
+<text class="ch-on-t" x="388.8" y="157.3" text-anchor="end" style="font-size:13.5px">Krunal</text>
+<text class="ch-on-t" x="326.5" y="204.6" text-anchor="start" style="font-size:13.5px">Hosein</text>
+<line class="ch-flow" style="stroke-width:0.8" x1="408.1" y1="182.4" x2="373.6" y2="182.4"/>
+<text class="ch-on-t" x="371.6" y="186.9" text-anchor="end" style="font-size:13.5px">Brar</text>
+<text class="ch-id-t" x="585.7" y="69.8" text-anchor="start" style="font-size:13.5px">Narine</text>
+<text class="ch-id-t" x="473.6" y="153.0" text-anchor="start" style="font-size:13.5px">Nawaz</text>
+<text class="ch-id-t" x="534.4" y="155.8" text-anchor="start" style="font-size:13.5px">Bumrah</text>
+</svg>
+      <p class="fig-cap">Figure 4. Usual value against value on a high-pressure ball for every eligible player, in win-probability points per 100 balls against an average player. Points above the dashed line did better under pressure than usual. We rank on height, not on distance above the line, after taking its lower bound. Unnamed points show their player on hover. Some of the highest points (grey names) are missing from our top 10 because they're already at Rajasthan Royals, captain another side, or hold cornerstone contracts.</p>
+    </div>
+<p>This lines up with fifty years of baseball research. Cramer (1977), Tango and Carleton all found that clutch hitting is mostly overall ability, that the spread of clutch numbers across players looks like luck, and that it barely correlates from one season to the next. Solomonov, Avugos and Bar-Eli (2015) found that NBA players with a clutch reputation took more late shots but didn’t make them at a higher rate.</p>
+<div class="callout highlight">
+<p class="callout-label">In quant terms</p>
+<p>The clutch factor has an information coefficient of about zero. Buying it is buying noise. Pressure value is a different factor: it’s mostly the old one, usual skill, measured on the balls that decide matches.</p>
+</div>
+<h2 id="literature"><span class="sec">&sect; 11</span>Two Published Effects We Couldn’t Find</h2>
+<p>We wanted the model to rest on published research, but we only built a finding in after testing it on this data. Two didn’t survive.</p>
+<p><strong>“Weaker players choke more.”</strong> Cao, Price and Stone (2011) found that weaker NBA free-throw shooters lose more under pressure. If that held here, usual skill and the pressure effect would be positively correlated, so we let them correlate. The estimate came back at about −0.2 for batters and −0.3 for bowlers: the opposite sign, and not significant (likelihood-ratio p of about 0.25 and 0.07). We kept them independent. The correlated version, run as a check, changes one batter and no bowlers in the top 10.</p>
+<p><strong>“Experience under pressure reduces choking.”</strong> Golf data (Hickman and Metz 2015) and a meta-analysis of pressure training (Low and colleagues 2021, g = 0.67) both point this way, and our first test agreed. For batters, the number of pressure balls faced in earlier matches had a clearly positive effect on pressure performance, z = +2.67. Then we controlled for general experience, and the pressure-specific term fell to z = −0.14 for batters and −1.84 for bowlers. Experience helps on every ball, not specifically on the big ones. It’s the familiar trap of finding a new factor that turns out to be exposure to an old one.</p>
+<p>Neither result says the literature is wrong about basketball or golf. It says five seasons of T20 cricket, at this sample size, don’t show those effects, and we weren’t going to add terms the data couldn’t support.</p>
+<h2 id="rankings"><span class="sec">&sect; 12</span>From a Ranking to a Shortlist</h2>
+<p>Ranked purely on <span class="m">\bar K</span>, the top of the batting list is Vaibhav Sooryavanshi (62.3), Shreyas Iyer (60.4), Heinrich Klaasen (59.8), Abhishek Sharma (44.2) and Ashutosh Sharma (43.4). For bowlers it’s Sunil Narine (44.7), Josh Hazlewood (31.7), Rashid Khan (25.6), Varun Chakravarthy (25.6) and Mohammad Nawaz (25.6).</p>
+<p>Sooryavanshi shows why the interval matters. He’s 15, with 158 pressure balls and a strike rate of 232 on them. His pressure value has a standard error of 18 points, and we’d want another season of data before leaning hard on the number.</p>
+<p>The contest asked for a list Rajasthan Royals could act on for IPL 2027, and a ranking isn’t a shortlist. In portfolio terms, everything so far is the alpha model, and this step is portfolio construction under constraints. We declared four rules before applying them:</p>
+<ol>
+<li><strong>The tradable universe.</strong> The player has to be available for IPL 2027. That removes Pakistan nationals, Bangladesh players (after the BCCI told KKR to release Mustafizur Rahman in January 2026), and anyone retired from or banned by the IPL.</li>
+<li><strong>Liquidity.</strong> The player has to be attainable: not already in RR’s squad, not captaining another franchise, not on a contract of ₹14 crore or more, and not a ten-season one-franchise icon. Everyone else can be reached by trade or through the 16 December 2026 mini-auction.</li>
+<li><strong>Horizon.</strong> Younger is better. The score is multiplied by an age factor: plus 2% a year under 25 (capped at 10%), flat to the end of the role’s peak (31 for batters, 30 for pace, 32 for spin), then minus 5% a year.</li>
+<li><strong>A floor.</strong> At least four Indian players in each top 10. No swap was needed; the lists came out with five and four.</li>
+</ol>
+<p>That removes most of the pure top five. Sooryavanshi is already at RR, Iyer captains Punjab, Klaasen, Abhishek and Rashid are on cornerstone contracts, Narine is a 15-season icon at KKR, and Nawaz can’t be signed. Here’s what’s left. Values are win-probability points per 100 balls against an average player, <span class="m">\bar K</span> is the ranking score, and age is on 1 April 2027.</p>
+<div class="table-wrap">
+      <table class="rank">
+        <thead>
+          <tr><th class="num">#</th><th>Batter</th><th class="num">Age</th><th class="num">Pressure balls (matches)</th><th class="num">Usual</th><th class="num">Under pressure</th><th class="num"><span class="m">\bar K</span></th><th class="num">P(top 10)</th><th class="num">90% rank range</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="num">1</td><td class="pl">Ashutosh Sharma<span class="who">India</span></td><td class="num">28</td><td class="num">112 (13)</td><td class="num">54.8</td><td class="num">68.4</td><td class="num"><strong>43.4</strong></td><td class="num">86%</td><td class="num">1&ndash;17</td></tr>
+          <tr><td class="num">2</td><td class="pl">Tim David<span class="who">Australia</span></td><td class="num">31</td><td class="num">262 (30)</td><td class="num">66.9</td><td class="num">63.4</td><td class="num"><strong>42.8</strong></td><td class="num">86%</td><td class="num">1&ndash;15</td></tr>
+          <tr><td class="num">3</td><td class="pl">Tilak Varma<span class="who">India</span></td><td class="num">24</td><td class="num">592 (33)</td><td class="num">51.6</td><td class="num">55.0</td><td class="num"><strong>41.7</strong></td><td class="num">95%</td><td class="num">1&ndash;10</td></tr>
+          <tr><td class="num">4</td><td class="pl">Phil Salt<span class="who">England</span></td><td class="num">30</td><td class="num">396 (28)</td><td class="num">45.6</td><td class="num">55.5</td><td class="num"><strong>33.2</strong></td><td class="num">73%</td><td class="num">1&ndash;16</td></tr>
+          <tr><td class="num">5</td><td class="pl">Prabhsimran Singh<span class="who">India</span></td><td class="num">26</td><td class="num">359 (22)</td><td class="num">25.5</td><td class="num">51.1</td><td class="num"><strong>28.4</strong></td><td class="num">62%</td><td class="num">2&ndash;18</td></tr>
+          <tr><td class="num">6</td><td class="pl">Sai Sudharsan<span class="who">India</span></td><td class="num">25</td><td class="num">423 (27)</td><td class="num">42.8</td><td class="num">47.6</td><td class="num"><strong>25.7</strong></td><td class="num">72%</td><td class="num">4&ndash;15</td></tr>
+          <tr><td class="num">7</td><td class="pl">Glenn Phillips<span class="who">New Zealand</span></td><td class="num">30</td><td class="num">102 (10)</td><td class="num">52.9</td><td class="num">52.7</td><td class="num"><strong>25.7</strong></td><td class="num">59%</td><td class="num">2&ndash;20</td></tr>
+          <tr><td class="num">8</td><td class="pl">Ishan Kishan<span class="who">India</span></td><td class="num">28</td><td class="num">548 (43)</td><td class="num">43.0</td><td class="num">51.2</td><td class="num"><strong>24.1</strong></td><td class="num">57%</td><td class="num">3&ndash;18</td></tr>
+          <tr><td class="num">9</td><td class="pl">Pathum Nissanka<span class="who">Sri Lanka</span></td><td class="num">28</td><td class="num">537 (32)</td><td class="num">23.4</td><td class="num">38.9</td><td class="num"><strong>23.1</strong></td><td class="num">64%</td><td class="num">3&ndash;19</td></tr>
+          <tr><td class="num">10</td><td class="pl">Ryan Rickelton<span class="who">South Africa</span></td><td class="num">30</td><td class="num">239 (17)</td><td class="num">26.4</td><td class="num">41.6</td><td class="num"><strong>21.5</strong></td><td class="num">49%</td><td class="num">3&ndash;20</td></tr>
+        </tbody>
+      </table>
+    </div>
+<div class="table-wrap">
+      <table class="rank">
+        <thead>
+          <tr><th class="num">#</th><th>Bowler</th><th class="num">Age</th><th class="num">Pressure balls (matches)</th><th class="num">Usual</th><th class="num">Under pressure</th><th class="num"><span class="m">\bar K</span></th><th class="num">P(top 10)</th><th class="num">90% rank range</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="num">1</td><td class="pl">Josh Hazlewood<span class="who">Australia &middot; pace</span></td><td class="num">36</td><td class="num">376 (27)</td><td class="num">35.3</td><td class="num">45.8</td><td class="num"><strong>31.7</strong></td><td class="num">100%</td><td class="num">1&ndash;7</td></tr>
+          <tr><td class="num">2</td><td class="pl">Varun Chakravarthy<span class="who">India &middot; spin</span></td><td class="num">35</td><td class="num">389 (31)</td><td class="num">39.3</td><td class="num">42.6</td><td class="num"><strong>25.6</strong></td><td class="num">100%</td><td class="num">1&ndash;7</td></tr>
+          <tr><td class="num">3</td><td class="pl">Kuldeep Yadav<span class="who">India &middot; spin</span></td><td class="num">32</td><td class="num">348 (23)</td><td class="num">32.8</td><td class="num">40.8</td><td class="num"><strong>20.6</strong></td><td class="num">100%</td><td class="num">1&ndash;7</td></tr>
+          <tr><td class="num">4</td><td class="pl">Krunal Pandya<span class="who">India &middot; spin</span></td><td class="num">36</td><td class="num">304 (20)</td><td class="num">19.3</td><td class="num">36.4</td><td class="num"><strong>19.5</strong></td><td class="num">100%</td><td class="num">1&ndash;8</td></tr>
+          <tr><td class="num">5</td><td class="pl">Wanindu Hasaranga<span class="who">Sri Lanka &middot; spin</span></td><td class="num">29</td><td class="num">417 (26)</td><td class="num">33.0</td><td class="num">44.4</td><td class="num"><strong>15.0</strong></td><td class="num">100%</td><td class="num">1&ndash;8</td></tr>
+          <tr><td class="num">6</td><td class="pl">Nathan Ellis<span class="who">Australia &middot; pace</span></td><td class="num">32</td><td class="num">214 (11)</td><td class="num">26.4</td><td class="num">33.7</td><td class="num"><strong>11.7</strong></td><td class="num">100%</td><td class="num">2&ndash;8</td></tr>
+          <tr><td class="num">7</td><td class="pl">Mitchell Santner<span class="who">New Zealand &middot; spin</span></td><td class="num">35</td><td class="num">336 (31)</td><td class="num">23.4</td><td class="num">30.2</td><td class="num"><strong>5.2</strong></td><td class="num">100%</td><td class="num">2&ndash;8</td></tr>
+          <tr><td class="num">8</td><td class="pl">Akeal Hosein<span class="who">West Indies &middot; spin</span></td><td class="num">33</td><td class="num">409 (30)</td><td class="num">7.7</td><td class="num">26.5</td><td class="num"><strong>4.3</strong></td><td class="num">100%</td><td class="num">2&ndash;8</td></tr>
+          <tr><td class="num">9</td><td class="pl">Mujeeb Ur Rahman<span class="who">Afghanistan &middot; spin <span class="tag-m">moderate confidence</span></span></td><td class="num">26</td><td class="num">289 (20)</td><td class="num">10.9</td><td class="num">21.5</td><td class="num"><strong>4.8</strong></td><td class="num">16%</td><td class="num">9&ndash;34</td></tr>
+          <tr><td class="num">10</td><td class="pl">Harpreet Brar<span class="who">India &middot; spin <span class="tag-m">moderate confidence</span></span></td><td class="num">31</td><td class="num">169 (15)</td><td class="num">21.8</td><td class="num">30.2</td><td class="num"><strong>−0.2</strong></td><td class="num">32%</td><td class="num">9&ndash;55</td></tr>
+        </tbody>
+      </table>
+    </div>
+<p>P(top 10) and the 90% rank range come from 200 match-bootstrap replicates. Each one resamples matches with replacement, re-solves all three tier models and re-applies the entire selection rule, gates, age factor and Indian floor included.</p>
+<p>A few rows are worth reading slowly.</p>
+<p><strong>Ashutosh Sharma is the honest version of a clutch story.</strong> He has 112 pressure balls in 13 matches and a strike rate of 188 on them, against 164 otherwise. Delete his best pressure match and re-solve, and his conservative value at the 20% tier drops from 40.1 to 20.5. That’s a big drop, but it stays positive, so he passes. He makes the top 10 in 86% of bootstrap draws, and his 90% rank range runs from 1 to 17. Good evidence, not certainty.</p>
+<p><strong>Tim David ranks second while being slightly worse under pressure than usual.</strong> His pressure effect is −3.5. His usual value, 66.9, is the highest in our top 10, so his pressure value is still 63.4. This is the case for ranking on value rather than the gap in one example: a player who slips from excellent to very good under pressure is worth more to you than one who climbs from average to good.</p>
+<p><strong>Prabhsimran Singh is the opposite case.</strong> His pressure effect, +25.6, is the largest in the batting top 10, and he’s only 4% likely to be worse under pressure. But his usual value is 25.5, the model shrinks the gap, and he lands fifth.</p>
+<p><strong>Tilak Varma is the safest pick.</strong> He has 592 pressure balls, the most of anyone on the list, and makes the top 10 in 95% of draws.</p>
+<p><strong>The bowling list is thinner than it looks.</strong> Only eight attainable bowlers passed every gate. The top eight show P(top 10) = 1.00 because the pool is small, not because their order is settled. Mujeeb Ur Rahman and Harpreet Brar fill the last two places at moderate confidence, and Brar’s score is just below zero.</p>
+<h2 id="robustness"><span class="sec">&sect; 13</span>Most Choices Barely Matter. Two Do.</h2>
+<p>Every choice above could have gone another way, so we re-ran the whole pipeline under each alternative and compared the top 10 with the primary list.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Variant</th>
+<th class="num">Batters kept</th>
+<th class="num">Batters rank corr.</th>
+<th class="num">Bowlers kept</th>
+<th class="num">Bowlers rank corr.</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Single cut-off, top 20% only</td>
+<td class="num">9/10</td>
+<td class="num">0.97</td>
+<td class="num">8/10</td>
+<td class="num">0.83</td>
+</tr>
+<tr>
+<td>Single cut-off, top 30% only</td>
+<td class="num">9/10</td>
+<td class="num">0.93</td>
+<td class="num">7/10</td>
+<td class="num">0.71</td>
+</tr>
+<tr>
+<td>Single cut-off, top 10% only</td>
+<td class="num">8/10</td>
+<td class="num">0.92</td>
+<td class="num">8/10</td>
+<td class="num">0.77</td>
+</tr>
+<tr>
+<td>No stakes multiplier</td>
+<td class="num">9/10</td>
+<td class="num">0.98</td>
+<td class="num">9/10</td>
+<td class="num">0.89</td>
+</tr>
+<tr>
+<td>Cut-offs set within each innings</td>
+<td class="num">7/10</td>
+<td class="num">0.80</td>
+<td class="num">6/10</td>
+<td class="num">0.80</td>
+</tr>
+<tr>
+<td>No recency weighting</td>
+<td class="num">6/10</td>
+<td class="num">0.69</td>
+<td class="num">9/10</td>
+<td class="num">0.83</td>
+</tr>
+<tr>
+<td>Correlated usual and pressure skill</td>
+<td class="num">9/10</td>
+<td class="num">0.98</td>
+<td class="num">10/10</td>
+<td class="num">1.00</td>
+</tr>
+<tr>
+<td>IPL matches only</td>
+<td class="num">7/10</td>
+<td class="num">0.72</td>
+<td class="num">6/10</td>
+<td class="num">0.43</td>
+</tr>
+<tr>
+<td>T20I matches only</td>
+<td class="num">5/10</td>
+<td class="num">0.83</td>
+<td class="num">7/10</td>
+<td class="num">0.81</td>
+</tr>
+<tr>
+<td>Age decline 2.5% a year</td>
+<td class="num">9/10</td>
+<td class="num">0.99</td>
+<td class="num">10/10</td>
+<td class="num">0.99</td>
+</tr>
+<tr>
+<td>Age decline 7.5% a year</td>
+<td class="num">10/10</td>
+<td class="num">0.99</td>
+<td class="num">10/10</td>
+<td class="num">0.98</td>
+</tr>
+<tr>
+<td>No age adjustment</td>
+<td class="num">8/10</td>
+<td class="num">0.96</td>
+<td class="num">10/10</td>
+<td class="num">0.98</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Read it the way you’d read a parameter grid in a backtest. The stakes multiplier, the age curve and the correlated-skill variant barely move anything. Two things do.</p>
+<p>Dropping the recency weighting changes four of the ten batters, with a rank correlation of 0.69, so batting quality over this period moves faster than a flat average assumes. And restricting to one competition hurts. IPL-only leaves 13 batters and 8 bowlers in the pool, and T20I-only leaves 11 and 8, so those runs are mostly a lesson about sample size. Sample size is also why we average three cut-offs instead of using the strictest: with only the top 10% of balls counted as pressure, just six bowlers pass every gate.</p>
+<h2 id="limits"><span class="sec">&sect; 14</span>What This Can’t Tell You</h2>
+<ul>
+<li><strong>Pressure here is consequence, not stress.</strong> Research on challenge and threat responses (Turner and colleagues tested elite academy cricketers in 2013) says two players can experience the same moment very differently. Ball-by-ball data can’t see that.</li>
+<li><strong>It’s almost all chases.</strong> A first-innings collapse is hard on the batting side, but it moves the result less because the other side still has to bat. Setting the cut-off within each innings, shown in the table above, changes three batters and four bowlers.</li>
+<li><strong>Fielding, captaincy and match-ups aren’t in the data,</strong> and run-outs are charged to nobody.</li>
+<li><strong>Roles aren’t random.</strong> Players picked to bat at the death may differ from players protected from it, so a finisher’s record isn’t a random sample.</li>
+<li><strong>There are no T20 World Cups in the files.</strong> The biggest stakes available are IPL playoffs and continental finals, 31 knockouts in all.</li>
+<li><strong>Policy is policy.</strong> The age factor, availability rules and the Indian floor are declared choices, not estimates. Availability rests on news up to November 2026, and retentions or trades after that can change it.</li>
+</ul>
+<h2 id="selector"><span class="sec">&sect; 15</span>What We’d Tell a Selector</h2>
+<p>Stop paying for the gap. “He raises his game in big moments” is the one part of a pressure record that doesn’t repeat. What repeats is how good a player is when the match is on the line, and that’s mostly how good they are, measured on the balls that decide matches and shrunk for sample size.</p>
+<p>For anyone building something similar, the order that worked for us:</p>
+<ol class="takeaways">
+<li>Price pressure before the ball, from a win model you’ve tested out of sample.</li>
+<li>Score every ball against an average player in the same state, so pressure and ordinary balls share one scale.</li>
+<li>Shrink, then rank on a lower bound rather than a point estimate.</li>
+<li>Delete each player’s best night and check the case still holds.</li>
+<li>Test every published effect on your own data before you build it in. Two of the ones we expected weren’t there.</li>
+</ol>
+<p>Everything here comes from one Python pipeline (NumPy, pandas, SciPy and scikit-learn), with every threshold declared in a config file before ranking. A full run, including the split-half, hold-out, bootstrap and sensitivity checks, takes about 20 minutes on a laptop.</p>
+<h2 class="appendix-head" id="references"><span class="sec">Refs</span> Further Reading</h2>
+<ol class="refs">
+<li>Bhattacharjee, D. and Lemmer, H. (2016), on a pressure index for the side batting second in limited-overs cricket. <em>International Journal of Sports Science and Coaching</em>, 12(1).</li>
+<li>Brooker, S. and Hogan, S. WASP, the Winning and Score Predictor. University of Canterbury.</li>
+<li>Cao, Z., Price, J. and Stone, D. (2011). Performance under pressure in the NBA. <em>Journal of Sports Economics</em>, 12(3), 231–252.</li>
+<li>Carleton, R. Articles on clutch hitting and leverage at Baseball Prospectus, FanGraphs and SABR.</li>
+<li>Cramer, R. (1977). Do clutch hitters exist? <em>Baseball Research Journal</em>.</li>
+<li>Dohmen, T. (2008). Do professionals choke under pressure? <em>Journal of Economic Behavior and Organization</em>, 65, 636–653.</li>
+<li>González-Díaz, J., Gossner, O. and Rogers, B. (2012). Performing best when it matters most: evidence from professional tennis. <em>Journal of Economic Behavior and Organization</em>, 84, 767–781.</li>
+<li>Hickman, D. and Metz, N. (2015). The impact of pressure on performance: evidence from the PGA TOUR. <em>Journal of Economic Behavior and Organization</em>, 116, 319–330.</li>
+<li>Low, W. and colleagues (2021), a meta-analysis of pressure training. <em>Sport, Exercise, and Performance Psychology</em>, 10(1).</li>
+<li>Morris, C. (1977). The most important points in tennis. In <em>Optimal Strategies in Sports</em>.</li>
+<li>Roberts, S. and colleagues (2023), on batting in the nervous nineties in Test cricket. <em>PLOS ONE</em>, <a href="https://doi.org/10.1371/journal.pone.0287700" target="_blank" rel="noopener">doi:10.1371/journal.pone.0287700</a>.</li>
+<li>Solomonov, Y., Avugos, S. and Bar-Eli, M. (2015). Do clutch players win the game? <em>Psychology of Sport and Exercise</em>, 16, 130–138.</li>
+<li>Tango, T., Lichtman, M. and Dolphin, A. (2007). <em>The Book: Playing the Percentages in Baseball</em>.</li>
+<li>Turner, M., Jones, M., Slater, M. and Barker, J. (2013), on cardiovascular challenge and threat responses and batting under pressure in elite academy cricketers.</li>
+</ol>
+
+  </div>
+
+
+</div>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var btn = document.getElementById('theme-toggle');
+    var icon = document.getElementById('toggle-icon');
+    var lbl = document.getElementById('toggle-label');
+    function apply(t) {
+      root.setAttribute('data-theme', t);
+      try { localStorage.setItem('bb-theme', t); } catch (e) {}
+      icon.textContent = t === 'dark' ? '\u25d1' : '\u25d0';
+      lbl.textContent = t === 'dark' ? 'Light' : 'Dark';
+    }
+    apply(root.getAttribute('data-theme') || 'light');
+    btn.addEventListener('click', function () {
+      apply(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+  })();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script>
+  (function () {
+    if (!window.katex) return;
+    var boxes = Array.prototype.slice.call(document.querySelectorAll('.eq-tex'));
+    boxes.forEach(function (el) {
+      try { katex.render(el.textContent, el, { displayMode: true, throwOnError: false }); } catch (e) {}
+    });
+    document.querySelectorAll('.m').forEach(function (el) {
+      try { katex.render(el.textContent, el, { displayMode: false, throwOnError: false }); } catch (e) {}
+    });
+    /* keep every equation on one line: shrink step by step on narrow screens, scroll if still too wide */
+    function fit() {
+      boxes.forEach(function (el) {
+        var k = el.querySelector('.katex');
+        if (!k) return;
+        k.style.fontSize = '';
+        var base = parseFloat(getComputedStyle(k).fontSize);
+        var size = base;
+        var guard = 0;
+        while (el.scrollWidth > el.clientWidth + 1 && size > base * 0.6 && guard < 40) {
+          size = size * 0.96;
+          k.style.fontSize = size + 'px';
+          guard += 1;
+        }
+      });
+    }
+    fit();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    var timer;
+    window.addEventListener('resize', function () { clearTimeout(timer); timer = setTimeout(fit, 120); });
+  })();
+</script>
+<script>
+  /* hover crosshair for the time series charts: data sits in a JSON block beside each chart */
+  (function () {
+    var NS = 'http://www.w3.org/2000/svg';
+    Array.prototype.forEach.call(document.querySelectorAll('.figure'), function (fig) {
+      var data = fig.querySelector('script.hover-data');
+      var svg = fig.querySelector('svg');
+      if (!data || !svg) return;
+      var H;
+      try { H = JSON.parse(data.textContent); } catch (e) { return; }
+      var g = document.createElementNS(NS, 'g');
+      g.style.display = 'none';
+      var ln = document.createElementNS(NS, 'line');
+      ln.setAttribute('class', 'hover-x'); ln.setAttribute('y1', H.t); ln.setAttribute('y2', H.b);
+      g.appendChild(ln);
+      var dots = H.s.map(function (s) {
+        var c = document.createElementNS(NS, 'circle');
+        c.setAttribute('r', 4.5); c.setAttribute('class', s.c + ' hover-dot');
+        g.appendChild(c);
+        return c;
+      });
+      svg.appendChild(g);
+      var tip = document.createElement('div');
+      tip.className = 'tip';
+      fig.appendChild(tip);
+      var xs = H.x, n = xs.length;
+      var ov = document.createElementNS(NS, 'rect');
+      ov.setAttribute('x', xs[0] - 8); ov.setAttribute('width', xs[n - 1] - xs[0] + 16);
+      ov.setAttribute('y', H.t); ov.setAttribute('height', H.b - H.t);
+      ov.setAttribute('fill', 'transparent'); ov.style.cursor = 'crosshair';
+      svg.appendChild(ov);
+      function nearest(x) {
+        var lo = 0, hi = n - 1;
+        while (hi - lo > 1) { var m = (lo + hi) >> 1; if (xs[m] < x) lo = m; else hi = m; }
+        return (x - xs[lo] < xs[hi] - x) ? lo : hi;
+      }
+      function show(ev) {
+        var pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
+        var p = pt.matrixTransform(svg.getScreenCTM().inverse());
+        var i = nearest(p.x), x = xs[i];
+        ln.setAttribute('x1', x); ln.setAttribute('x2', x);
+        var html = '<div class="tl">' + H.l[i] + '</div>';
+        H.s.forEach(function (s, j) {
+          var y = s.y[i];
+          if (y === null) { dots[j].style.display = 'none'; }
+          else { dots[j].style.display = ''; dots[j].setAttribute('cx', x); dots[j].setAttribute('cy', y); }
+          html += '<div><span class="sw ' + s.c + '"></span>' + s.n + ': ' + s.v[i] + '</div>';
+        });
+        tip.innerHTML = html;
+        g.style.display = '';
+        tip.style.opacity = 1;
+        var sr = svg.getBoundingClientRect(), fr = fig.getBoundingClientRect();
+        var k = sr.width / svg.viewBox.baseVal.width;
+        var left = sr.left - fr.left + x * k + 14;
+        if (left + tip.offsetWidth > fr.width) left = sr.left - fr.left + x * k - tip.offsetWidth - 14;
+        tip.style.left = Math.max(0, left) + 'px';
+        tip.style.top = (sr.top - fr.top + H.t * k + 6) + 'px';
+      }
+      function hide() { g.style.display = 'none'; tip.style.opacity = 0; }
+      ov.addEventListener('pointermove', show);
+      ov.addEventListener('pointerdown', show);
+      ov.addEventListener('pointerleave', hide);
+    });
+  })();
+</script>
+<script>
+  /* batters / bowlers switch on the scatter */
+  (function () {
+    var btns = document.querySelectorAll('.fig-switch button');
+    Array.prototype.forEach.call(btns, function (b) {
+      b.addEventListener('click', function () {
+        Array.prototype.forEach.call(btns, function (o) {
+          var on = o === b;
+          o.setAttribute('aria-pressed', on ? 'true' : 'false');
+          document.getElementById(o.getAttribute('data-show')).style.display = on ? '' : 'none';
+        });
+      });
+    });
+  })();
+</script>
+</body>
+</html>
