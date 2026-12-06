@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Appearances Are the Wrong Unit · Backtest Brewery</title>
+  <meta name="description" content="Football&#x27;s overload debate counts matches. We split workload into minutes, intensity and recovery, checked each against the injury research, and found the debate mostly settles itself." />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-94T1HV61JS"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-94T1HV61JS');
+  </script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7626712205540161"
+     crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Source+Code+Pro:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script>
+    (function(){
+      var t;
+      try { t = localStorage.getItem('bb-theme'); } catch (e) {}
+      if (!t) { t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+  <style>
+    * { box-sizing:border-box; margin:0; padding:0; }
+    html { font-size:19px; }
+    body {
+      background:#fbfaf7; color:#34322e;
+      font-family:'EB Garamond', Georgia, 'Times New Roman', serif;
+      line-height:1.7; -webkit-font-smoothing:antialiased;
+      transition:background 0.2s ease, color 0.2s ease;
+    }
+    .page { max-width:760px; margin:0 auto; padding:2.2rem 1.4rem 5rem; }
+
+    /* top bar */
+    .journal-bar {
+      display:flex; justify-content:space-between; align-items:center;
+      padding-bottom:1rem; border-bottom:1px solid #dcd8cf; margin-bottom:3rem;
+      font-family:'Source Code Pro', monospace; font-size:0.66rem; letter-spacing:0.06em;
+    }
+    .back-link, .nav-link { color:#77736b; text-decoration:none; }
+    .back-link:hover, .nav-link:hover { color:#1b1a18; }
+    .bar-right { display:flex; align-items:center; gap:1.2rem; }
+    #theme-toggle {
+      background:none; border:1px solid #dcd8cf; color:#77736b;
+      font-family:'Source Code Pro', monospace; font-size:0.62rem; letter-spacing:0.06em;
+      padding:0.25rem 0.6rem; cursor:pointer; display:flex; gap:0.4rem; align-items:center;
+    }
+    #theme-toggle:hover { color:#1b1a18; border-color:#1b1a18; }
+    #theme-toggle:focus-visible, a:focus-visible { outline:2px solid #a3322b; outline-offset:2px; }
+
+    /* header */
+    .post-header { margin-bottom:2.6rem; }
+    .post-label {
+      font-family:'Source Code Pro', monospace; font-size:0.62rem; letter-spacing:0.12em;
+      text-transform:uppercase; color:#a3322b; margin-bottom:0.8rem;
+    }
+    .post-title {
+      font-size:2.5rem; line-height:1.15; font-weight:500; color:#1b1a18;
+      letter-spacing:-0.01em; margin-bottom:1rem;
+    }
+    .post-meta {
+      display:flex; flex-wrap:wrap; align-items:center; gap:0.6rem;
+      font-family:'Source Code Pro', monospace; font-size:0.62rem; color:#77736b;
+      letter-spacing:0.04em;
+    }
+    .meta-dot { width:3px; height:3px; border-radius:50%; background:#77736b; display:inline-block; }
+
+    /* body */
+    .post-body p { margin-bottom:1.25rem; }
+    .post-body h2 {
+      font-size:1.45rem; font-weight:500; color:#1b1a18; line-height:1.3;
+      margin:3rem 0 1.1rem;
+    }
+    .post-body h2 .sec {
+      font-family:'Source Code Pro', monospace; font-size:0.7rem; color:#a3322b;
+      letter-spacing:0.08em; margin-right:0.7rem; vertical-align:middle;
+    }
+    .post-body strong { color:#1b1a18; font-weight:600; }
+    .post-body em { font-style:italic; }
+    .post-body a { color:#1b1a18; text-decoration:underline; text-decoration-color:#dcd8cf; text-underline-offset:3px; }
+    .post-body a:hover { text-decoration-color:#a3322b; }
+    .post-body ul, .post-body ol { margin:0 0 1.25rem 1.3rem; }
+    .post-body li { margin-bottom:0.45rem; padding-left:0.2rem; }
+
+    /* hero image */
+    .post-hero { margin:0 0 2.8rem; }
+    .post-hero img {
+      display:block; width:100%; height:auto; aspect-ratio:16 / 9; object-fit:cover;
+      border:1px solid #dcd8cf; background:#f2f0ea;
+    }
+
+    /* inline maths */
+    .m .katex { font-size:1.02em; }
+
+    /* display equations, rendered by KaTeX */
+    .eq {
+      display:grid; grid-template-columns:2.6rem minmax(0, 1fr) 2.6rem;
+      align-items:center; margin:1.7rem 0;
+    }
+    .eq-tex {
+      grid-column:2; text-align:center; overflow-x:auto; overflow-y:hidden;
+      padding:0.25rem 0; color:#1b1a18;
+    }
+    .eq-tex .katex-display { margin:0; }
+    .eq-tex .katex { font-size:1.12em; }
+    .eq-num {
+      grid-column:3; text-align:right; color:#1b1a18;
+      font-family:'KaTeX_Main', 'EB Garamond', Georgia, serif; font-size:1rem;
+    }
+    .eq-note {
+      font-size:0.86rem; color:#77736b; text-align:center; line-height:1.55;
+      max-width:34rem; margin:-0.7rem auto 1.9rem;
+    }
+
+    /* tables */
+    .table-wrap { overflow-x:auto; margin:1.6rem 0 1.9rem; }
+    table { width:100%; border-collapse:collapse; font-size:0.92rem; }
+    th {
+      font-family:'Source Code Pro', monospace; font-size:0.6rem; font-weight:500;
+      letter-spacing:0.08em; text-transform:uppercase; color:#77736b;
+      text-align:left; padding:0.55rem 0.7rem; border-bottom:1px solid #1b1a18;
+    }
+    td { padding:0.5rem 0.7rem; border-bottom:1px solid #dcd8cf; color:#34322e; }
+    td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+
+    /* callout */
+    .callout {
+      border-left:2px solid #dcd8cf;
+      padding:0.8rem 1.2rem; margin:1.8rem 0;
+      background:#f2f0ea;
+    }
+    .callout p { margin-bottom:0; font-size:0.92rem; }
+    .callout-label {
+      font-family:'Source Code Pro', monospace; font-size:0.58rem;
+      letter-spacing:0.12em; text-transform:uppercase; color:#77736b;
+      margin-bottom:0.4rem;
+    }
+    .callout.highlight { border-left-color:#1b1a18; }
+
+    /* figure */
+    .figure { margin:2rem 0 2.2rem; }
+    .figure svg { display:block; width:100%; height:auto; }
+    .fig-cap {
+      font-size:0.86rem; color:#77736b; text-align:center; line-height:1.55;
+      max-width:36rem; margin:0.6rem auto 0;
+    }
+    .ch-grid { stroke:#e6e3db; stroke-width:1; }
+    .ch-ref { stroke:#b9b5ab; stroke-width:1.2; stroke-dasharray:6 4; }
+    .ch-axis { stroke:#77736b; stroke-width:1; }
+    .ch-mark { stroke:#b9b5ab; stroke-width:1; stroke-dasharray:3 4; }
+    .ch-txt { fill:#77736b; font-family:'Source Code Pro', monospace; font-size:12px; }
+    .ch-shade { fill:#f2f0ea; }
+    .ch-on { stroke:#a3322b; stroke-width:2.5; }
+    .ch-cc { stroke:#1b1a18; stroke-width:1.6; }
+    .ch-id { stroke:#9a968c; stroke-width:1.8; }
+    .ch-f-on { fill:#a3322b; }
+    .ch-f-id { fill:#bdb9af; }
+    .ch-f-cc { fill:#1b1a18; }
+    .ch-on-t { fill:#a3322b; font-family:'EB Garamond', Georgia, serif; font-size:16px; }
+    .ch-cc-t { fill:#1b1a18; font-family:'EB Garamond', Georgia, serif; font-size:16px; }
+    .ch-id-t { fill:#77736b; font-family:'EB Garamond', Georgia, serif; font-size:16px; }
+
+    /* references */
+    .refs { font-size:0.86rem; color:#77736b; margin-top:0.4rem; }
+    .refs li { margin-bottom:0.35rem; }
+    .refs a { color:#77736b; }
+    .appendix-head { margin-top:4rem; padding-top:1.4rem; border-top:1px solid #dcd8cf; }
+
+    /* dark theme */
+    html[data-theme="dark"] body { background:#141413; color:#cfccc4; }
+    html[data-theme="dark"] .journal-bar { border-bottom-color:#34322e; }
+    html[data-theme="dark"] .back-link, html[data-theme="dark"] .nav-link { color:#8f8b82; }
+    html[data-theme="dark"] .back-link:hover, html[data-theme="dark"] .nav-link:hover { color:#ecebe6; }
+    html[data-theme="dark"] #theme-toggle { border-color:#34322e; color:#8f8b82; }
+    html[data-theme="dark"] #theme-toggle:hover { color:#ecebe6; border-color:#ecebe6; }
+    html[data-theme="dark"] .post-label, html[data-theme="dark"] .post-body h2 .sec { color:#d86b62; }
+    html[data-theme="dark"] .post-title, html[data-theme="dark"] .post-body h2, html[data-theme="dark"] .post-body strong { color:#ecebe6; }
+    html[data-theme="dark"] .post-meta { color:#8f8b82; }
+    html[data-theme="dark"] .meta-dot { background:#8f8b82; }
+    html[data-theme="dark"] .post-body a { color:#ecebe6; text-decoration-color:#34322e; }
+    html[data-theme="dark"] .post-body a:hover { text-decoration-color:#d86b62; }
+    html[data-theme="dark"] .eq-tex, html[data-theme="dark"] .eq-num { color:#ecebe6; }
+    html[data-theme="dark"] .eq-note, html[data-theme="dark"] .fig-cap { color:#8f8b82; }
+    html[data-theme="dark"] th { color:#8f8b82; border-bottom-color:#ecebe6; }
+    html[data-theme="dark"] td { color:#cfccc4; border-bottom-color:#34322e; }
+    html[data-theme="dark"] .callout { background:#1d1c1a; border-left-color:#34322e; }
+    html[data-theme="dark"] .callout.highlight { border-left-color:#ecebe6; }
+    html[data-theme="dark"] .callout-label { color:#8f8b82; }
+    html[data-theme="dark"] .ch-grid { stroke:#2a2926; }
+    html[data-theme="dark"] .ch-ref, html[data-theme="dark"] .ch-mark { stroke:#55524c; }
+    html[data-theme="dark"] .ch-axis { stroke:#8f8b82; }
+    html[data-theme="dark"] .ch-txt { fill:#8f8b82; }
+    html[data-theme="dark"] .ch-shade { fill:#1d1c1a; }
+    html[data-theme="dark"] .ch-on { stroke:#d86b62; }
+    html[data-theme="dark"] .ch-cc { stroke:#ecebe6; }
+    html[data-theme="dark"] .ch-id { stroke:#6f6b64; }
+    html[data-theme="dark"] .ch-f-on { fill:#d86b62; }
+    html[data-theme="dark"] .ch-f-id { fill:#6f6b64; }
+    html[data-theme="dark"] .ch-f-cc { fill:#ecebe6; }
+    html[data-theme="dark"] .ch-on-t { fill:#d86b62; }
+    html[data-theme="dark"] .ch-cc-t { fill:#ecebe6; }
+    html[data-theme="dark"] .ch-id-t { fill:#8f8b82; }
+    html[data-theme="dark"] .refs, html[data-theme="dark"] .refs a { color:#8f8b82; }
+    html[data-theme="dark"] .appendix-head { border-top-color:#34322e; }
+
+    @media (max-width:640px) {
+      html { font-size:17px; }
+      .journal-bar { flex-wrap:wrap; gap:0.6rem; }
+      .post-title { font-size:2rem; }
+      th, td { padding:0.45rem 0.5rem; font-size:0.82rem; }
+      .eq { grid-template-columns:0 minmax(0, 1fr) 2.2rem; }
+      .eq-tex .katex { font-size:1em; }
+      .eq-num { font-size:0.9rem; }
+      .ch-txt { font-size:14px; }
+      .ch-on-t, .ch-cc-t, .ch-id-t { font-size:18px; }
+    }
+  
+    /* series navigation */
+    .series { border:1px solid #dcd8cf; padding:1rem 1.25rem 0.8rem; margin:2.2rem 0 2.6rem; }
+    .series-label {
+      font-family:'Source Code Pro', monospace; font-size:0.58rem; letter-spacing:0.12em;
+      text-transform:uppercase; color:#77736b; margin-bottom:0.55rem;
+    }
+    .post-body .series ol { margin:0 0 0 1.3rem; }
+    .post-body .series li { font-size:0.95rem; color:#77736b; margin-bottom:0.25rem; }
+    .post-body .series li.current { color:#1b1a18; }
+    .post-body .series li.current::after {
+      content:'you are here'; font-family:'Source Code Pro', monospace; font-size:0.55rem;
+      letter-spacing:0.08em; text-transform:uppercase; color:#a3322b; margin-left:0.6rem;
+    }
+    .post-body .series .soon {
+      font-family:'Source Code Pro', monospace; font-size:0.55rem; letter-spacing:0.08em;
+      text-transform:uppercase; margin-left:0.6rem;
+    }
+
+    /* hover layer on charts */
+    .figure { position:relative; }
+    .hover-x { stroke:#b9b5ab; stroke-width:1; }
+    .hover-dot { stroke:#fbfaf7; stroke-width:2; }
+    .tip {
+      position:absolute; pointer-events:none; opacity:0; z-index:3;
+      background:#fbfaf7; border:1px solid #dcd8cf; padding:0.45rem 0.65rem;
+      font-family:'Source Code Pro', monospace; font-size:0.6rem; line-height:1.6;
+      color:#34322e; white-space:nowrap; box-shadow:0 2px 10px rgba(27,26,24,0.06);
+      transition:opacity 0.12s ease;
+    }
+    .tip .tl { color:#77736b; }
+    .tip .sw { display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:0.45rem; vertical-align:1px; }
+    .sw.ch-f-on { background:#a3322b; } .sw.ch-f-cc { background:#1b1a18; } .sw.ch-f-id { background:#9a968c; }
+    .fig-hint {
+      font-family:'Source Code Pro', monospace; font-size:0.55rem; letter-spacing:0.08em;
+      text-transform:uppercase; color:#b9b5ab; text-align:right; margin:0 0 0.3rem;
+    }
+
+    /* interactive widget */
+    .widget { border:1px solid #dcd8cf; background:#f2f0ea; padding:1.1rem 1.25rem 1rem; margin:1.9rem 0 2.2rem; }
+    .widget-label {
+      font-family:'Source Code Pro', monospace; font-size:0.58rem; letter-spacing:0.12em;
+      text-transform:uppercase; color:#77736b; margin-bottom:0.8rem;
+    }
+    .slider-row { display:flex; align-items:center; gap:0.9rem; margin-bottom:0.6rem; }
+    .slider-row label { font-family:'Source Code Pro', monospace; font-size:0.62rem; color:#77736b; white-space:nowrap; }
+    .slider-row input[type=range] { flex:1; accent-color:#a3322b; min-width:0; }
+    .slider-row output { font-family:'Source Code Pro', monospace; font-size:0.75rem; color:#1b1a18; min-width:3rem; text-align:right; }
+    .widget svg { display:block; width:100%; height:auto; }
+    .readouts { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:0.8rem; margin-top:0.7rem; }
+    .ro-label { display:block; font-family:'Source Code Pro', monospace; font-size:0.55rem; letter-spacing:0.08em; text-transform:uppercase; color:#77736b; }
+    .ro-num { display:block; font-size:1.45rem; color:#1b1a18; line-height:1.25; font-variant-numeric:tabular-nums; }
+    .ro-num.neg { color:#a3322b; }
+
+    /* takeaways */
+    .post-body ol.takeaways li { margin-bottom:0.55rem; }
+
+    html[data-theme="dark"] .series { border-color:#34322e; }
+    html[data-theme="dark"] .series-label, html[data-theme="dark"] .post-body .series li { color:#8f8b82; }
+    html[data-theme="dark"] .post-body .series li.current { color:#ecebe6; }
+    html[data-theme="dark"] .post-body .series li.current::after { color:#d86b62; }
+    html[data-theme="dark"] .hover-x { stroke:#55524c; }
+    html[data-theme="dark"] .hover-dot { stroke:#141413; }
+    html[data-theme="dark"] .tip { background:#1d1c1a; border-color:#34322e; color:#cfccc4; box-shadow:none; }
+    html[data-theme="dark"] .tip .tl { color:#8f8b82; }
+    html[data-theme="dark"] .sw.ch-f-on { background:#d86b62; }
+    html[data-theme="dark"] .sw.ch-f-cc { background:#ecebe6; }
+    html[data-theme="dark"] .sw.ch-f-id { background:#6f6b64; }
+    html[data-theme="dark"] .fig-hint { color:#55524c; }
+    html[data-theme="dark"] .widget { background:#1d1c1a; border-color:#34322e; }
+    html[data-theme="dark"] .widget-label, html[data-theme="dark"] .slider-row label, html[data-theme="dark"] .ro-label { color:#8f8b82; }
+    html[data-theme="dark"] .slider-row output, html[data-theme="dark"] .ro-num { color:#ecebe6; }
+    html[data-theme="dark"] .ro-num.neg { color:#d86b62; }
+    html[data-theme="dark"] .slider-row input[type=range] { accent-color:#d86b62; }
+
+    @media (max-width:640px) {
+      .readouts { gap:0.5rem; }
+      .ro-num { font-size:1.15rem; }
+      .tip { font-size:0.58rem; }
+      .fig-hint { display:none; }
+    }
+
+  
+    /* ---- report additions (shared with More Than A Hack) ---- */
+    .overview { margin:0 0 1.4rem; }
+    .overview-label {
+      font-family:'Source Code Pro', monospace; font-size:0.6rem; letter-spacing:0.12em;
+      text-transform:uppercase; color:#a3322b; margin-bottom:0.7rem;
+    }
+    .post-body p.lede { font-size:1.34rem; line-height:1.5; color:#1b1a18; margin-bottom:0.85rem; }
+    .glance {
+      display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:1.2rem 1rem;
+      margin:1.8rem 0 2.6rem; padding:1.3rem 0 1.2rem;
+      border-top:1px solid #1b1a18; border-bottom:1px solid #dcd8cf;
+    }
+    .g-num { display:block; font-size:1.75rem; line-height:1.1; color:#1b1a18; font-variant-numeric:tabular-nums; }
+    .g-lab {
+      display:block; margin-top:0.3rem; font-family:'Source Code Pro', monospace; font-size:0.54rem;
+      letter-spacing:0.08em; text-transform:uppercase; color:#77736b; line-height:1.5;
+    }
+    .f-t { fill:#77736b; font-family:'Source Code Pro', monospace; font-size:12px; }
+    .f-small { font-size:11px; }
+    .f-red { fill:#a3322b; }
+    .f-cap { letter-spacing:0.06em; }
+    .f-l { fill:#1b1a18; font-family:'EB Garamond', Georgia, serif; font-size:16px; }
+    .f-lm { fill:#77736b; font-family:'EB Garamond', Georgia, serif; font-size:16px; }
+    .ch-box { fill:#f2f0ea; stroke:#dcd8cf; stroke-width:1; }
+    .ch-box-on { fill:#f2f0ea; stroke:#a3322b; stroke-width:1.6; }
+    .ch-flow { stroke:#9a968c; stroke-width:1.3; }
+    .ch-arrow { fill:#9a968c; }
+    .ch-ring { fill:none; stroke:#1b1a18; stroke-width:1.4; }
+    .s-h { fill:#a3322b; } .s-a { fill:#1b1a18; } .s-d { fill:#dcd8cf; }
+    .post-body ol:not(.takeaways):not(.refs) li { margin-bottom:0.6rem; }
+
+    html[data-theme="dark"] .overview-label { color:#d86b62; }
+    html[data-theme="dark"] .post-body p.lede, html[data-theme="dark"] .g-num { color:#ecebe6; }
+    html[data-theme="dark"] .glance { border-top-color:#ecebe6; border-bottom-color:#34322e; }
+    html[data-theme="dark"] .g-lab { color:#8f8b82; }
+    html[data-theme="dark"] .f-t, html[data-theme="dark"] .f-lm { fill:#8f8b82; }
+    html[data-theme="dark"] .f-red { fill:#d86b62; }
+    html[data-theme="dark"] .f-l { fill:#ecebe6; }
+    html[data-theme="dark"] .ch-box { fill:#1d1c1a; stroke:#34322e; }
+    html[data-theme="dark"] .ch-box-on { fill:#1d1c1a; stroke:#d86b62; }
+    html[data-theme="dark"] .ch-flow { stroke:#6f6b64; }
+    html[data-theme="dark"] .ch-arrow { fill:#6f6b64; }
+    html[data-theme="dark"] .ch-ring { stroke:#ecebe6; }
+    html[data-theme="dark"] .s-h { fill:#d86b62; }
+    html[data-theme="dark"] .s-a { fill:#ecebe6; }
+    html[data-theme="dark"] .s-d { fill:#3a3834; }
+
+    @media (max-width:640px) {
+      .post-body p.lede { font-size:1.18rem; }
+      .glance { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+      .g-num { font-size:1.5rem; }
+      .f-t { font-size:13.5px; }
+      .f-small { font-size:12px; }
+      .f-l, .f-lm { font-size:17px; }
+    }
+
+
+    /* ---- Appearances Are the Wrong Unit additions ---- */
+    .ch-gap { fill:#a3322b; fill-opacity:0.14; }
+    .w3 { stroke-width:2.6; }
+    .w6 { stroke-width:6; stroke-linecap:round; }
+    .nofill { fill:none; }
+    .ch-txt.f-tiny { font-size:10px; }
+    #fatigue-widget .slider-row label { min-width:11.5rem; }
+    @media (max-width:640px) { .ch-txt.f-tiny { font-size:11.5px; } #fatigue-widget .slider-row label { min-width:0; } }
+    .ch-on.thin { stroke-width:2; }
+    .ch-id.dash { stroke-dasharray:5 4; stroke-width:1.6; }
+    html[data-theme="dark"] .ch-gap { fill:#d86b62; fill-opacity:0.2; }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <div class="journal-bar">
+    <a href="../index.html" class="back-link">&#8592; Backtest Brewery</a>
+    <div class="bar-right">
+      <a href="../about.html" class="nav-link">About</a>
+      <button id="theme-toggle" aria-label="Toggle theme">
+        <span id="toggle-icon">&#9680;</span>
+        <span id="toggle-label">Dark</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="post-header">
+    <p class="post-label">Sports &middot; Research</p>
+    <h1 class="post-title">Appearances Are the Wrong Unit</h1>
+    <div class="post-meta">
+      <span>2026-12-07</span>
+      <span class="meta-dot"></span>
+      <span class="meta-tag">Football &middot; Workload &middot; Injury Risk &middot; Sports Science</span>
+      <span class="meta-dot"></span>
+      <span>17 min read</span>
+    </div>
+  </div>
+
+  <div class="post-body">
+<div class="overview">
+<p class="overview-label">The question</p>
+<p class="lede">On 20 October 2026, Khvicha Kvaratskhelia tore his right ACL against Barcelona. A month later his PSG teammate Désiré Doué tore his at Nice.</p>
+<p class="lede">The argument started within hours. One side said the calendar is breaking players. The other side posted Messi’s 2011-12: 60 club matches, 5,221 minutes, and every league and Champions League game he started, he finished.</p>
+<p class="lede">Both sides were counting appearances. That’s the wrong unit, and once you fix it, most of the argument settles itself.</p>
+</div>
+<div class="glance">
+<div><span class="g-num">47 of 47</span><span class="g-lab">league and UCL starts Messi finished, 2011-12</span></div>
+<div><span class="g-num">5 of 18</span><span class="g-lab">league starts Doué finished, 2024-25</span></div>
+<div><span class="g-num">+51%</span><span class="g-lab">sprint distance per player, 2006-07 to 2012-13</span></div>
+<div><span class="g-num">+2%</span><span class="g-lab">total distance per team, 2015-16 to 2024-25</span></div>
+<div><span class="g-num">22 days</span><span class="g-lab">Hakimi’s off-season after 69 matches</span></div>
+<div><span class="g-num">17×</span><span class="g-lab">Bellingham’s senior minutes before 20, vs Beckham</span></div>
+<div><span class="g-num">1.27 to 1.32</span><span class="g-lab">muscle-injury rate ratio after short rest</span></div>
+<div><span class="g-num">+30%</span><span class="g-lab">days out per injury, while the injury count stayed flat</span></div>
+</div>
+<p>This post builds on the video <a href="https://www.youtube.com/watch?v=fDYd9mADVSs&amp;t=8s" target="_blank" rel="noopener">Why Do Players Get So Many Injuries These Days in Football?</a>, which makes the overload case with a stack of numbers, and full credit to it for the question and the starting data. We checked the 27 claims in it that could be checked: 12 held up, 9 were partly right, 4 were wrong and 2 we couldn’t verify. Then we went after the things it didn’t measure.</p>
+<p>The approach is the one we’d use on any noisy signal. Define the quantity properly. Split it into parts you can measure. Find the best data for each part, cross-check it against a second source, and see which claims survive.</p>
+
+<h2 id="tldr"><span class="sec">&sect; 1</span>The Short Version</h2>
+<ul>
+<li><strong>Appearances hide minutes.</strong> Messi averaged 88 minutes per league appearance in 2011-12. Doué averaged 56 in 2024-25 and Kvaratskhelia 53 in 2025-26. Five substitutes and deliberate rotation did that.</li>
+<li><strong>But the workhorses now beat every legend.</strong> Valverde played 6,676 minutes in 72 matches in 2024-25. Hakimi played 69 and then got 22 days off.</li>
+<li><strong>A minute costs more than it used to.</strong> Sprint distance per player rose about 51% from 2006-07 to 2012-13, and team sprint distance another 40% from 2015-16 to 2024-25. Total distance barely moved.</li>
+<li><strong>Rest is the binding constraint.</strong> Every recent rest window we measured fell short of the expert minimum, the worst by up to 37 days.</li>
+<li><strong>The injury signal is narrow.</strong> Short rest raises muscle-injury rates by roughly 27% to 32% in the big cohorts and barely moves total injuries. Injuries aren’t getting more frequent. They’re getting longer.</li>
+</ul>
+
+<h2 id="model"><span class="sec">&sect; 2</span>Load Has Three Parts</h2>
+<p>Start with what a body actually absorbs. Sports scientists split it into volume (how many minutes), intensity (how hard those minutes are) and recovery (how much of the last dose is still in the system when the next one arrives). An appearance count measures none of these directly.</p>
+<p>The load from one match is intensity integrated over the minutes played:</p>
+<div class="eq">
+  <div class="eq-tex">\text{Load}_m = \int_0^{T_m} I_m(t)\,dt \;\approx\; T_m \cdot \bar{I}_m</div>
+  <span class="eq-num">(1)</span>
+</div>
+<p class="eq-note"><span class="m">T_m</span> is minutes on the pitch in match <span class="m">m</span>, <span class="m">I_m(t)</span> the intensity at minute <span class="m">t</span> (think metres of high-speed running per minute), and <span class="m">\bar{I}_m</span> its match average.</p>
+<p>Recovery is where it gets interesting. Treat fatigue like a position that decays between trades. Each match adds a dose <span class="m">L</span>, and between matches whatever’s left decays with half-life <span class="m">h</span>. Carry it forward across a gap of <span class="m">\Delta t</span> days:</p>
+<div class="eq">
+  <div class="eq-tex">F_{k+1} = \big(F_k + L\big)\, r, \qquad r = 2^{-\Delta t / h}</div>
+  <span class="eq-num">(2)</span>
+</div>
+<p class="eq-note"><span class="m">F_k</span> is the fatigue a player carries into match <span class="m">k</span>. This is a stripped-down version of Banister’s impulse-response model, with the fitness term dropped.</p>
+<p>Run that recursion on a fixed schedule and it settles to a steady state:</p>
+<div class="eq">
+  <div class="eq-tex">F^{*} = L\,\frac{r}{1 - r}</div>
+  <span class="eq-num">(3)</span>
+</div>
+<p>That fraction is convex in the gap. With a 36-hour half-life, a player on a six-day cycle walks into each match carrying about 7% of the previous dose. On a three-day cycle it’s 33%. Same minutes, five times the carry-over. And because the curve gets steeper as the gap shrinks, each day of rest you take away costs more than the one before it.</p>
+<div class="widget" id="fatigue-widget">
+<p class="widget-label">Toy model · fatigue carried between matches</p>
+<div class="slider-row"><label for="fw-gap">days between matches</label><input type="range" id="fw-gap" min="2" max="7" step="1" value="3" /><output id="fw-gap-out">3</output></div>
+<div class="slider-row"><label for="fw-half">recovery half-life, hours</label><input type="range" id="fw-half" min="12" max="72" step="6" value="36" /><output id="fw-half-out">36</output></div>
+<svg viewBox="0 0 640 230" role="img" aria-label="Fatigue level over six weeks for the chosen match spacing, against a six-day cycle">
+<line class="ch-grid" x1="46" x2="620" y1="146" y2="146"/>
+<line class="ch-grid" x1="46" x2="620" y1="92" y2="92"/>
+<line class="ch-grid" x1="46" x2="620" y1="38" y2="38"/>
+<text class="ch-txt" x="40" y="204" text-anchor="end">0</text>
+<text class="ch-txt" x="40" y="150" text-anchor="end">1</text>
+<text class="ch-txt" x="40" y="96" text-anchor="end">2</text>
+<text class="ch-txt" x="40" y="42" text-anchor="end">3</text>
+<path id="fw-ref" class="ch-id dash nofill" d=""/>
+<path id="fw-line" class="ch-on thin nofill" d=""/>
+<line class="ch-axis" x1="46" x2="620" y1="200" y2="200"/>
+<text class="ch-txt" x="46" y="220" text-anchor="middle">0</text>
+<text class="ch-txt" x="237.3" y="220" text-anchor="middle">14</text>
+<text class="ch-txt" x="428.7" y="220" text-anchor="middle">28</text>
+<text class="ch-txt" x="620" y="220" text-anchor="end">42 days</text>
+<line class="ch-on thin" x1="300" x2="322" y1="14" y2="14"/>
+<text class="f-t" x="328" y="18">your schedule</text>
+<line class="ch-id dash" x1="448" x2="470" y1="14" y2="14"/>
+<text class="f-t" x="476" y="18">six-day cycle</text>
+</svg>
+<div class="readouts">
+<div><span class="ro-label">matches in six weeks</span><span class="ro-num" id="fw-n">14</span></div>
+<div><span class="ro-label">carried into each kickoff</span><span class="ro-num" id="fw-carry">33%</span></div>
+<div><span class="ro-label">vs a six-day cycle</span><span class="ro-num neg" id="fw-mult">5.0×</span></div>
+</div>
+</div>
+<div class="callout highlight">
+<p class="callout-label">Not a fitted model</p>
+<p>The half-life is illustrative. Studies have measured residual fatigue up to 72 hours after a match, so 36 hours is a plausible middle, not an estimate. The shape is the point, and the shape holds for any half-life: carry-over is convex in rest. Drag the sliders and you’ll see the gap matters most exactly where the calendar is squeezing it.</p>
+</div>
+
+<h2 id="minutes"><span class="sec">&sect; 3</span>Appearances Hide Minutes</h2>
+<p>The nostalgia side has a fair point about volume per match. Divide league minutes by league appearances and the legends sit between 82 and 88. PSG’s two attackers sit at 53 and 56.</p>
+<div class="figure">
+<svg viewBox="0 0 640 300" role="img" aria-label="Minutes per league appearance. Messi, Rooney, Figo and Ronaldo averaged 82 to 88; Doué and Kvaratskhelia 53 to 56.">
+<rect class="ch-f-id" x="24" y="8" width="12" height="12"/>
+<text class="f-t" x="42" y="18.5">legends</text>
+<rect class="ch-f-on" x="122" y="8" width="12" height="12"/>
+<text class="f-t" x="140" y="18.5">PSG attackers today</text>
+<line class="ch-grid" x1="356.7" x2="356.7" y1="44" y2="262"/>
+<line class="ch-grid" x1="451.5" x2="451.5" y1="44" y2="262"/>
+<line class="ch-ref" x1="546.2" x2="546.2" y1="38" y2="262"/>
+<text class="f-t" x="546.2" y="32" text-anchor="middle">full 90</text>
+<text class="f-lm" x="250" y="64.0" text-anchor="end">Messi, Barcelona, 2011-12</text>
+<rect class="ch-f-id" x="262" y="52.0" width="279.1" height="16"><title>Messi, Barcelona, 2011-12: 3,270 league minutes in 37 appearances</title></rect>
+<text class="f-t" x="547.1" y="64.0">88</text>
+<text class="f-lm" x="250" y="94.0" text-anchor="end">Rooney, Man United, 2005-06</text>
+<rect class="ch-f-id" x="262" y="82.0" width="269.7" height="16"><title>Rooney, Man United, 2005-06: 3,075 league minutes in 36 appearances</title></rect>
+<text class="f-t" x="537.7" y="94.0">85</text>
+<text class="f-lm" x="250" y="124.0" text-anchor="end">Figo, Barcelona, 1999-2000</text>
+<rect class="ch-f-id" x="262" y="112.0" width="266.5" height="16"><title>Figo, Barcelona, 1999-2000: 2,701 league minutes in 32 appearances</title></rect>
+<text class="f-t" x="534.5" y="124.0">84</text>
+<text class="f-lm" x="250" y="154.0" text-anchor="end">Ronaldo, Man United, 2006-07</text>
+<rect class="ch-f-id" x="262" y="142.0" width="258.3" height="16"><title>Ronaldo, Man United, 2006-07: 2,781 league minutes in 34 appearances</title></rect>
+<text class="f-t" x="526.3" y="154.0">82</text>
+<text class="f-l" x="250" y="206.0" text-anchor="end">Doué, PSG, 2024-25</text>
+<rect class="ch-f-on" x="262" y="194.0" width="176.2" height="16"><title>Doué, PSG, 2024-25: 1,730 league minutes in 31 appearances</title></rect>
+<text class="f-t" x="444.2" y="206.0">56</text>
+<text class="f-l" x="250" y="236.0" text-anchor="end">Kvaratskhelia, PSG, 2025-26</text>
+<rect class="ch-f-on" x="262" y="224.0" width="166.7" height="16"><title>Kvaratskhelia, PSG, 2025-26: 1,478 league minutes in 28 appearances</title></rect>
+<text class="f-t" x="434.7" y="236.0">53</text>
+<line class="ch-axis" x1="262" x2="262" y1="44" y2="262"/>
+<text class="ch-txt" x="262.0" y="280" text-anchor="middle">0</text>
+<text class="ch-txt" x="356.7" y="280" text-anchor="middle">30</text>
+<text class="ch-txt" x="451.5" y="280" text-anchor="middle">60</text>
+<text class="ch-txt" x="546.2" y="280" text-anchor="middle">90</text>
+<text class="ch-txt" x="412.0" y="298" text-anchor="middle">league minutes per appearance</text>
+</svg>
+      <p class="fig-cap">Figure 1. League minutes divided by league appearances, from FBref match logs (Kvaratskhelia from StatMuse). The dashed line is a full 90. Bars start at zero.</p>
+    </div>
+<p>Completed matches make the gap starker.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Player, club, season</th><th class="num">League starts</th><th class="num">Finished</th><th class="num">Share</th></tr>
+</thead>
+<tbody>
+<tr><td>Messi, Barcelona, 2011-12</td><td class="num">36</td><td class="num">36</td><td class="num">100%</td></tr>
+<tr><td>Figo, Barcelona, 1999-2000</td><td class="num">32</td><td class="num">25</td><td class="num">78%</td></tr>
+<tr><td>Cristiano Ronaldo, Man United, 2006-07</td><td class="num">31</td><td class="num">20</td><td class="num">65%</td></tr>
+<tr><td>Doué, PSG, 2024-25</td><td class="num">18</td><td class="num">5</td><td class="num">28%</td></tr>
+</tbody>
+</table>
+</div>
+<p>The legends weren’t immune to the hook, though. Ronaldo at 21 didn’t finish 11 of his 31 league starts, which is not what the “they always played the full 90” crowd remembers. Three things changed, and none of them is about the body:</p>
+<ul>
+<li><strong>Five substitutes.</strong> The IFAB made the five-sub option permanent from 1 July 2022. Managers also change earlier: the first Premier League substitution came at 58 minutes on average in the first half of 2023-24, against 61 in 2020-21.</li>
+<li><strong>Longer matches.</strong> The timekeeping directives for 2023-24 pushed average match length past 100 minutes, so a modern “full 90” is closer to 100.</li>
+<li><strong>Rotation as policy.</strong> PSG under Luis Enrique rotates heavily, trading minutes per match for availability across a 60-plus match season.</li>
+</ul>
+<p>So far this is a win for the nostalgia camp. Then you look at the tail. In 2024-25 Valverde played 6,676 minutes in 72 matches and Hakimi 6,371 in 69 (<a href="https://footballbenchmark.com/documents/d/guest/english_pwm_men-s-annual-report_digital" target="_blank" rel="noopener">FIFPRO PWM 2024/25</a>). FIFPRO counts added time, so knock a bit off, but even Marca’s count without it gives Valverde 6,116. Messi’s 2011-12, the season everyone posts, was 5,221. FIFPRO’s recommended ceiling is 55 appearances.</p>
+<p>Rotation protects the stars a club can afford to rotate. The players nobody can replace, mostly full-backs and midfielders who start for club and country, now carry more than any legend in our sample.</p>
+<div class="callout highlight">
+<p class="callout-label">In quant terms</p>
+<p>Counting appearances is counting trades. Minutes are closer to notional. Neither tells you the risk. You want something like risk-weighted exposure, and that’s the next section.</p>
+</div>
+
+<h2 id="intensity"><span class="sec">&sect; 4</span>What a Minute Costs Now</h2>
+<p>Two tracking studies cover most of the last two decades of Premier League football. Barnes and colleagues followed 14,700 player observations from 2006-07 to 2012-13. High-intensity distance per player went from 890 m to 1,151 m a match, sprints from 31 to 57, and sprint distance from 232 m to 350 m. The paper describes the sprint distance rise as about 35%, but its own means give 51%.</p>
+<p>Allen and colleagues picked up the thread across 3,750 games from 2015-16 to 2024-25, using team totals. Sprint distance rose another 40%, high-speed running 23%, high-intensity distance 27%. Total distance rose 2%.</p>
+<div class="figure">
+<svg viewBox="0 0 640 330" role="img" aria-label="Percentage change in running measures. Per player from 2006-07 to 2012-13, sprint distance rose 51 percent and sprints 84 percent. Per team from 2015-16 to 2024-25, sprint distance rose 40 percent while total distance rose 2 percent.">
+<line class="ch-grid" x1="328.7" x2="328.7" y1="14" y2="292"/>
+<line class="ch-grid" x1="395.3" x2="395.3" y1="14" y2="292"/>
+<line class="ch-grid" x1="462.0" x2="462.0" y1="14" y2="292"/>
+<line class="ch-grid" x1="528.7" x2="528.7" y1="14" y2="292"/>
+<text class="f-t f-small f-red f-cap" x="24" y="26">PER PLAYER, 2006-07 TO 2012-13</text>
+<text class="f-l" x="250" y="53.0" text-anchor="end">High-intensity distance</text>
+<rect class="ch-f-cc" x="262" y="40.0" width="97.8" height="17"><title>High-intensity distance: +29%</title></rect>
+<text class="f-t" x="365.8" y="53.0">+29%</text>
+<text class="f-l" x="250" y="83.0" text-anchor="end">Sprint distance</text>
+<rect class="ch-f-on" x="262" y="70.0" width="169.5" height="17"><title>Sprint distance: +51%</title></rect>
+<text class="f-t" x="437.5" y="83.0">+51%</text>
+<text class="f-l" x="250" y="113.0" text-anchor="end">Number of sprints</text>
+<rect class="ch-f-cc" x="262" y="100.0" width="279.6" height="17"><title>Number of sprints: +84%</title></rect>
+<text class="f-t" x="547.6" y="113.0">+84%</text>
+<text class="f-t f-small f-red f-cap" x="24" y="148">PER TEAM, 2015-16 TO 2024-25</text>
+<text class="f-lm" x="250" y="175.0" text-anchor="end">Total distance</text>
+<rect class="ch-f-id" x="262" y="162.0" width="6.7" height="17"><title>Total distance: +2%</title></rect>
+<text class="f-t" x="274.7" y="175.0">+2%</text>
+<text class="f-l" x="250" y="205.0" text-anchor="end">High-speed running</text>
+<rect class="ch-f-cc" x="262" y="192.0" width="76.7" height="17"><title>High-speed running: +23%</title></rect>
+<text class="f-t" x="344.7" y="205.0">+23%</text>
+<text class="f-l" x="250" y="235.0" text-anchor="end">High-intensity distance</text>
+<rect class="ch-f-cc" x="262" y="222.0" width="90.0" height="17"><title>High-intensity distance: +27%</title></rect>
+<text class="f-t" x="358.0" y="235.0">+27%</text>
+<text class="f-l" x="250" y="265.0" text-anchor="end">Sprint distance</text>
+<rect class="ch-f-on" x="262" y="252.0" width="133.3" height="17"><title>Sprint distance: +40%</title></rect>
+<text class="f-t" x="401.3" y="265.0">+40%</text>
+<line class="ch-axis" x1="262" x2="262" y1="14" y2="292"/>
+<text class="ch-txt" x="262.0" y="310" text-anchor="middle">+0%</text>
+<text class="ch-txt" x="328.7" y="310" text-anchor="middle">+20%</text>
+<text class="ch-txt" x="395.3" y="310" text-anchor="middle">+40%</text>
+<text class="ch-txt" x="462.0" y="310" text-anchor="middle">+60%</text>
+<text class="ch-txt" x="528.7" y="310" text-anchor="middle">+80%</text>
+</svg>
+      <p class="fig-cap">Figure 2. Change in running measures. Top: per-player means, Barnes et al. (2014), percentages computed from the reported means. Bottom: team totals, Allen et al. (2025). Sprint distance in red, total distance in grey.</p>
+    </div>
+<p>The video’s boldest line is that 60 minutes today equal 90 minutes back then. That’s testable with Barnes’s means. Run a 2012-13 player at his match-average sprint rate for an hour:</p>
+<div class="eq">
+  <div class="eq-tex">350\ \text{m} \times \frac{60}{90} \approx 233\ \text{m} \;\ge\; 232\ \text{m}</div>
+  <span class="eq-num">(4)</span>
+</div>
+<p class="eq-note">Sprint distance per player: the 2012-13 rate over 60 minutes against a full 2006-07 match.</p>
+<p>So the claim holds for sprinting and fails for volume. Total distance was flat, so an hour still covers only about two-thirds of a full match. Both statements are true at once, which is why the two sides keep talking past each other.</p>
+<p>Why does intensity keep rising? Because it wins. Across nine Premier League seasons, season sprint distance correlated with final league position (<span class="m">r_s = 0.32</span>), and a five-season follow-up found sprint distance was the only running measure linked to points per game. That’s an arms race: every club has a reason to sprint more, and the bill lands on the players. Wide players carry most of it. Full-backs showed about 36% more high-intensity running and 36% to 63% more sprint distance (Bush and colleagues, 2015).</p>
+<div class="callout highlight">
+<p class="callout-label">In quant terms</p>
+<p>Total distance is gross notional. Sprint distance is closer to the risk-weighted number, because that’s where hamstrings fail. Gross exposure barely moved. Risk-weighted exposure rose by half, then by another 40%.</p>
+</div>
+
+<h2 id="rest"><span class="sec">&sect; 5</span>Rest Is the Binding Constraint</h2>
+<p>The expansions of the last few years added matches exactly where elite players already are.</p>
+<div class="figure">
+<svg viewBox="0 0 640 268" role="img" aria-label="Maximum matches for a team that reaches the final, before and after each expansion: Champions League 13 to 17, Club World Cup 2 to 7, World Cup 7 to 8, European Championship 6 to 7.">
+<circle class="ch-f-id" cx="336" cy="14" r="6"/>
+<text class="f-t" x="348" y="18.5">before</text>
+<circle class="ch-f-on" cx="420" cy="14" r="6"/>
+<text class="f-t" x="432" y="18.5">after expansion</text>
+<line class="ch-grid" x1="395.0" x2="395.0" y1="34" y2="230"/>
+<line class="ch-grid" x1="460.0" x2="460.0" y1="34" y2="230"/>
+<line class="ch-grid" x1="525.0" x2="525.0" y1="34" y2="230"/>
+<line class="ch-grid" x1="590.0" x2="590.0" y1="34" y2="230"/>
+<text class="f-l" x="24" y="58.0">Champions League, from 2024-25</text>
+<text class="f-t" x="24" y="75.0">125 to 189 matches in total</text>
+<line class="ch-id w3" x1="499.0" x2="551.0" y1="60.0" y2="60.0"/>
+<circle class="ch-f-id" cx="499.0" cy="60.0" r="6"><title>Champions League, from 2024-25: 13 before</title></circle>
+<circle class="ch-f-on" cx="551.0" cy="60.0" r="7"><title>Champions League, from 2024-25: 17 after</title></circle>
+<text class="f-t" x="488.0" y="64.0" text-anchor="end">13</text>
+<text class="f-t f-red" x="563.0" y="64.0">17</text>
+<text class="f-l" x="24" y="106.0">Club World Cup, from 2025</text>
+<text class="f-t" x="24" y="123.0">63 matches in total</text>
+<line class="ch-id w3" x1="356.0" x2="421.0" y1="108.0" y2="108.0"/>
+<circle class="ch-f-id" cx="356.0" cy="108.0" r="6"><title>Club World Cup, from 2025: 2 before</title></circle>
+<circle class="ch-f-on" cx="421.0" cy="108.0" r="7"><title>Club World Cup, from 2025: 7 after</title></circle>
+<text class="f-t" x="345.0" y="112.0" text-anchor="end">2</text>
+<text class="f-t f-red" x="433.0" y="112.0">7</text>
+<text class="f-l" x="24" y="154.0">World Cup, from 2026</text>
+<text class="f-t" x="24" y="171.0">64 to 104 matches in total</text>
+<line class="ch-id w3" x1="421.0" x2="434.0" y1="156.0" y2="156.0"/>
+<circle class="ch-f-id" cx="421.0" cy="156.0" r="6"><title>World Cup, from 2026: 7 before</title></circle>
+<circle class="ch-f-on" cx="434.0" cy="156.0" r="7"><title>World Cup, from 2026: 8 after</title></circle>
+<text class="f-t" x="410.0" y="160.0" text-anchor="end">7</text>
+<text class="f-t f-red" x="446.0" y="160.0">8</text>
+<text class="f-l" x="24" y="202.0">European Championship, from 2016</text>
+<text class="f-t" x="24" y="219.0">31 to 51 matches in total</text>
+<line class="ch-id w3" x1="408.0" x2="421.0" y1="204.0" y2="204.0"/>
+<circle class="ch-f-id" cx="408.0" cy="204.0" r="6"><title>European Championship, from 2016: 6 before</title></circle>
+<circle class="ch-f-on" cx="421.0" cy="204.0" r="7"><title>European Championship, from 2016: 7 after</title></circle>
+<text class="f-t" x="397.0" y="208.0" text-anchor="end">6</text>
+<text class="f-t f-red" x="433.0" y="208.0">7</text>
+<line class="ch-axis" x1="330" x2="590" y1="230" y2="230"/>
+<text class="ch-txt" x="330.0" y="248" text-anchor="middle">0</text>
+<text class="ch-txt" x="395.0" y="248" text-anchor="middle">5</text>
+<text class="ch-txt" x="460.0" y="248" text-anchor="middle">10</text>
+<text class="ch-txt" x="525.0" y="248" text-anchor="middle">15</text>
+<text class="ch-txt" x="590.0" y="248" text-anchor="middle">20</text>
+<text class="ch-txt" x="460.0" y="264" text-anchor="middle">max matches for a finalist</text>
+</svg>
+      <p class="fig-cap">Figure 3. Maximum matches for a team that reaches the final, before and after each expansion, from the UEFA and FIFA formats. Before the 2025 edition, a European champion entered the Club World Cup at the semi-finals.</p>
+    </div>
+<p>Reach both club finals and that’s up to 24 matches, up from 15. Those matches had to come from somewhere, and they came out of the summer.</p>
+<div class="figure">
+<svg viewBox="0 0 640 394" role="img" aria-label="Rest windows against the expert minimum. Hakimi 22 days against 28; pre-season after the Club World Cup 7 to 13 against 28; retraining after the 2026 World Cup 2 to 13 against 28; World Cup final to league restart 19 to 40 against 56.">
+<rect class="ch-f-cc" x="24" y="8" width="18" height="8"/>
+<text class="f-t" x="48" y="16.5">actual range</text>
+<rect class="ch-gap" x="166" y="6" width="18" height="12"/>
+<text class="f-t" x="190" y="16.5">shortfall</text>
+<line class="ch-cc w3" x1="282" x2="282" y1="4" y2="20"/>
+<text class="f-t" x="290" y="16.5">expert minimum (FIFPRO consensus)</text>
+<text class="f-l" x="24" y="52.0">Hakimi’s off-season after 2024-25</text>
+<line class="ch-grid" x1="24.0" x2="584.0" y1="70.0" y2="70.0"/>
+<rect class="ch-gap" x="229.3" y="62.0" width="56.0" height="16"><title>Short by 6 days</title></rect>
+<circle class="ch-f-cc" cx="229.3" cy="70.0" r="5"><title>Actual: 22 days</title></circle>
+<line class="ch-cc w3" x1="285.3" x2="285.3" y1="59.0" y2="81.0"/>
+<text class="f-t" x="292.3" y="74.0">28</text>
+<text class="f-t" x="24" y="96.0">actual 22 days · short by 6</text>
+<text class="f-l" x="24" y="128.0">Pre-season after the 2025 Club World Cup</text>
+<line class="ch-grid" x1="24.0" x2="584.0" y1="146.0" y2="146.0"/>
+<rect class="ch-gap" x="145.3" y="138.0" width="140.0" height="16"><title>Short by 15 to 21 days</title></rect>
+<line class="ch-cc w6" x1="89.3" x2="145.3" y1="146.0" y2="146.0"><title>Actual: 7 to 13 days</title></line>
+<line class="ch-cc w3" x1="285.3" x2="285.3" y1="135.0" y2="157.0"/>
+<text class="f-t" x="292.3" y="150.0">28</text>
+<text class="f-t" x="24" y="172.0">actual 7 to 13 days · short by 15 to 21</text>
+<text class="f-l" x="24" y="204.0">Retraining after the 2026 World Cup</text>
+<line class="ch-grid" x1="24.0" x2="584.0" y1="222.0" y2="222.0"/>
+<rect class="ch-gap" x="145.3" y="214.0" width="140.0" height="16"><title>Short by 15 to 26 days</title></rect>
+<line class="ch-cc w6" x1="42.7" x2="145.3" y1="222.0" y2="222.0"><title>Actual: 2 to 13 days</title></line>
+<line class="ch-cc w3" x1="285.3" x2="285.3" y1="211.0" y2="233.0"/>
+<text class="f-t" x="292.3" y="226.0">28</text>
+<text class="f-t" x="24" y="248.0">actual 2 to 13 days · short by 15 to 26</text>
+<text class="f-l" x="24" y="280.0">2026 World Cup final to league restart</text>
+<line class="ch-grid" x1="24.0" x2="584.0" y1="298.0" y2="298.0"/>
+<rect class="ch-gap" x="397.3" y="290.0" width="149.3" height="16"><title>Short by 16 to 37 days</title></rect>
+<line class="ch-cc w6" x1="201.3" x2="397.3" y1="298.0" y2="298.0"><title>Actual: 19 to 40 days</title></line>
+<line class="ch-cc w3" x1="546.7" x2="546.7" y1="287.0" y2="309.0"/>
+<text class="f-t" x="553.7" y="302.0">56</text>
+<text class="f-t" x="24" y="324.0">actual 19 to 40 days · short by 16 to 37</text>
+<line class="ch-axis" x1="24.0" x2="584.0" y1="348.0" y2="348.0"/>
+<text class="ch-txt" x="24.0" y="366.0" text-anchor="middle">0</text>
+<text class="ch-txt" x="154.7" y="366.0" text-anchor="middle">14</text>
+<text class="ch-txt" x="285.3" y="366.0" text-anchor="middle">28</text>
+<text class="ch-txt" x="416.0" y="366.0" text-anchor="middle">42</text>
+<text class="ch-txt" x="546.7" y="366.0" text-anchor="middle">56</text>
+<text class="ch-txt" x="285.3" y="384.0" text-anchor="middle">days</text>
+</svg>
+      <p class="fig-cap">Figure 4. Rest windows against FIFPRO’s 2025 expert consensus of 28 days off plus 28 days of retraining. Sources: FIFPRO PWM 2024/25 and Reuters for Hakimi and the Club World Cup; FIFPRO’s 2026 report via Reuters for the World Cup.</p>
+    </div>
+<p>Hakimi is the cleanest case. He played 53 matches with a 32-day off-season in 2023-24, then 69 matches with a 22-day off-season in 2024-25. After Euro 2024 and the 2024 Copa América, only 14% and 9% of sampled players got a 28-day break. For scale, NBA and AFL players get about 14 weeks off and MLB players 15. A leading European footballer gets about three.</p>
+<p>Doué’s last three summers were an Olympic silver in 2024, a Club World Cup final in 2025 (lost 3-0 to Chelsea on 13 July) and fourth place at the 2026 World Cup, the maximum eight matches, the last on 18 July. Three summers, no off-season in any of them.</p>
+<p>FIFA’s counterargument is that the 2026 World Cup kept the same 56-day footprint of release, tournament and rest as 2010, 2014 and 2018. That’s true for the tournament window. It isn’t true for the club season wrapped around it. This is equation (3) at the scale of a year: the number of matches matters less than the gaps between them.</p>
+
+<h2 id="youth"><span class="sec">&sect; 6</span>The Exposure Starts Earlier</h2>
+<p>The cleanest generational break is age. Jude Bellingham had 14,445 senior minutes before he turned 20. David Beckham had 829.</p>
+<div class="figure">
+<svg viewBox="0 0 640 292" role="img" aria-label="Modern stars against legends at the same age. Bellingham 17.4 times Beckham, Yamal 3.3 times Iniesta, Wirtz 2.8 times Ballack, Vinícius 2.5 times Ronaldinho, Mbappé 1.5 times Henry.">
+<line class="ch-grid" x1="331.4" x2="331.4" y1="14" y2="246"/>
+<line class="ch-grid" x1="423.2" x2="423.2" y1="14" y2="246"/>
+<line class="ch-grid" x1="492.6" x2="492.6" y1="14" y2="246"/>
+<line class="ch-grid" x1="562.0" x2="562.0" y1="14" y2="246"/>
+<text class="f-l" x="250" y="34.0" text-anchor="end">Bellingham vs Beckham</text>
+<text class="f-t" x="250" y="50.0" text-anchor="end">senior minutes before 20</text>
+<rect class="ch-f-on" x="262" y="24.0" width="286.2" height="16"><title>Bellingham vs Beckham: 14,445 vs 829, 17.4 times</title></rect>
+<text class="f-t f-red" x="554.2" y="36.0">17.4×</text>
+<text class="f-l" x="250" y="80.0" text-anchor="end">Yamal vs Iniesta</text>
+<text class="f-t" x="250" y="96.0" text-anchor="end">senior matches before 18</text>
+<rect class="ch-f-cc" x="262" y="70.0" width="118.0" height="16"><title>Yamal vs Iniesta: 130 vs 40, 3.2 times</title></rect>
+<text class="f-t" x="386.0" y="82.0">3.3×</text>
+<text class="f-l" x="250" y="126.0" text-anchor="end">Wirtz vs Ballack</text>
+<text class="f-t" x="250" y="142.0" text-anchor="end">senior minutes before 21</text>
+<rect class="ch-f-cc" x="262" y="116.0" width="101.5" height="16"><title>Wirtz vs Ballack: 11,501 vs 4,175, 2.8 times</title></rect>
+<text class="f-t" x="369.5" y="128.0">2.8×</text>
+<text class="f-l" x="250" y="172.0" text-anchor="end">Vinícius vs Ronaldinho</text>
+<text class="f-t" x="250" y="188.0" text-anchor="end">senior minutes, about age 22</text>
+<rect class="ch-f-cc" x="262" y="162.0" width="91.0" height="16"><title>Vinícius vs Ronaldinho: 18,876 vs 7,607, 2.5 times</title></rect>
+<text class="f-t" x="359.0" y="174.0">2.5×</text>
+<text class="f-l" x="250" y="218.0" text-anchor="end">Mbappé vs Henry</text>
+<text class="f-t" x="250" y="234.0" text-anchor="end">senior minutes by 24</text>
+<rect class="ch-f-cc" x="262" y="208.0" width="40.3" height="16"><title>Mbappé vs Henry: 26,952 vs 18,026, 1.5 times</title></rect>
+<text class="f-t" x="308.3" y="220.0">1.5×</text>
+<line class="ch-axis" x1="262" x2="262" y1="14" y2="246"/>
+<text class="ch-txt" x="262.0" y="264" text-anchor="middle">1×</text>
+<text class="ch-txt" x="331.4" y="264" text-anchor="middle">2×</text>
+<text class="ch-txt" x="423.2" y="264" text-anchor="middle">5×</text>
+<text class="ch-txt" x="492.6" y="264" text-anchor="middle">10×</text>
+<text class="ch-txt" x="562.0" y="264" text-anchor="middle">20×</text>
+<text class="ch-txt" x="412.0" y="282" text-anchor="middle">times the legend at the same age, log scale</text>
+</svg>
+      <p class="fig-cap">Figure 5. Modern players against a legend at the same age, as a multiple, from FIFPRO’s workload reports. Yamal’s comparison is in matches, the others in minutes. Log scale, so equal steps are equal ratios.</p>
+    </div>
+<p>It isn’t only the stars. Average domestic-league minutes per under-21 player in the top five leagues rose 26%, from 414 to 523 a season, between 2020-21 and 2024-25 (<a href="https://www.howdengroupholdings.com/sites/default/files/2025-12/13212%20Injury%20Index%202025_Digital%20Main%20+%20Appendix_final.pdf" target="_blank" rel="noopener">Howden</a>). Their injuries got longer too: Premier League under-21s averaged 44 days out per injury in 2023-24, up from 26.5, and Ligue 1 under-21s 47 days in 2024-25.</p>
+<p>FIFPRO’s performance adviser Darren Burgess points out that players keep developing physically until about 24 or 25. Early load lands on a body that’s still being built. Yamal, who leads everyone since the early 1990s in big-five league minutes before 18, tore a hamstring on 22 April 2026.</p>
+
+<h2 id="injuries"><span class="sec">&sect; 7</span>What the Injury Research Actually Says</h2>
+<p>This is where the overload side usually overreaches. The useful quantity is a rate ratio:</p>
+<div class="eq">
+  <div class="eq-tex">\text{RR} = \frac{\lambda_{\text{short rest}}}{\lambda_{\text{long rest}}}</div>
+  <span class="eq-num">(5)</span>
+</div>
+<p class="eq-note"><span class="m">\lambda</span> is injuries per 1,000 match hours. <span class="m">\text{RR} = 1</span> means rest makes no difference.</p>
+<p>Here’s every study we could find that reports one, or lets you compute it.</p>
+<div class="figure">
+<svg viewBox="0 0 640 358" role="img" aria-label="Rate ratios for injury after short rest. Large cohorts: all injuries 1.09, muscle injuries 1.32 and 1.27, and no difference in all injuries in 2018. Single-club studies: 3.1 and 6.2.">
+<line class="ch-ref" x1="298.5" x2="298.5" y1="30" y2="312"/>
+<text class="f-l" x="24" y="50.0">Bengtsson 2013, 27 teams</text>
+<text class="f-t" x="24" y="67.0">all, 4 or fewer vs 6+ days</text>
+<line class="ch-cc w3" x1="298.5" x2="309.3" y1="52.0" y2="52.0"/>
+<circle class="ch-f-cc" cx="304.1" cy="52.0" r="6"><title>all, 4 or fewer vs 6+ days: 1.09 (1.00 to 1.18)</title></circle>
+<text class="f-t" x="474" y="56.0">1.09 (1.00 to 1.18)</text>
+<text class="f-l" x="24" y="96.0">Bengtsson 2013, 27 teams</text>
+<text class="f-t" x="24" y="113.0">muscle, 4 or fewer vs 6+ days</text>
+<line class="ch-cc w3" x1="307.6" x2="325.3" y1="98.0" y2="98.0"/>
+<circle class="ch-f-cc" cx="316.5" cy="98.0" r="6"><title>muscle, 4 or fewer vs 6+ days: 1.32 (1.15 to 1.51)</title></circle>
+<text class="f-t" x="474" y="102.0">1.32 (1.15 to 1.51)</text>
+<text class="f-l" x="24" y="142.0">Bengtsson 2018, 133,170 obs.</text>
+<text class="f-t" x="24" y="159.0">muscle, 3 or fewer vs 6 days</text>
+<line class="ch-cc w3" x1="301.7" x2="326.6" y1="144.0" y2="144.0"/>
+<circle class="ch-f-cc" cx="314.0" cy="144.0" r="6"><title>muscle, 3 or fewer vs 6 days: 1.27 (1.05 to 1.54)</title></circle>
+<text class="f-t" x="474" y="148.0">1.27 (1.05 to 1.54)</text>
+<text class="f-l" x="24" y="188.0">Bengtsson 2018, 133,170 obs.</text>
+<text class="f-t" x="24" y="205.0">all, 3 or fewer vs longer</text>
+<text class="f-t" x="474" y="194.0">no difference</text>
+<text class="f-l" x="24" y="234.0">Carling 2016, one club</text>
+<text class="f-t" x="24" y="251.0">last 15 min, 2nd game in 3 days</text>
+<line class="ch-id w3" x1="304.7" x2="443.4" y1="236.0" y2="236.0"/>
+<circle class="ch-f-id" cx="372.0" cy="236.0" r="6"><title>last 15 min, 2nd game in 3 days: 3.1 (1.1 to 9.3)</title></circle>
+<text class="f-t" x="474" y="240.0">3.1 (1.1 to 9.3)</text>
+<text class="f-l" x="24" y="280.0">Dupont 2010, one club</text>
+<text class="f-t" x="24" y="297.0">two games a week vs one</text>
+<circle class="ch-f-id" cx="417.5" cy="282.0" r="6"><title>two games a week vs one: 6.2×, no interval</title></circle>
+<text class="f-t" x="474" y="286.0">6.2×, no interval</text>
+<line class="ch-axis" x1="284" x2="460" y1="312" y2="312"/>
+<text class="ch-txt" x="298.5" y="330" text-anchor="middle">1</text>
+<text class="ch-txt" x="343.6" y="330" text-anchor="middle">2</text>
+<text class="ch-txt" x="388.6" y="330" text-anchor="middle">4</text>
+<text class="ch-txt" x="433.6" y="330" text-anchor="middle">8</text>
+<text class="ch-txt" x="372.0" y="348" text-anchor="middle">rate ratio, log scale (1 = no difference)</text>
+<circle class="ch-f-cc" cx="290" cy="12" r="5"/>
+<text class="f-t" x="300" y="16.5">multi-club cohort</text>
+<circle class="ch-f-id" cx="458" cy="12" r="5"/>
+<text class="f-t" x="468" y="16.5">single club</text>
+</svg>
+      <p class="fig-cap">Figure 6. Injury rate ratios after short rest. Bengtsson 2018 is inverted from the paper’s 6-day vs 3-or-fewer comparison (1/0.79). Dupont is computed from 25.6 vs 4.1 injuries per 1,000 hours and has no interval. Lines are 95% intervals.</p>
+    </div>
+<p>Two large cohorts from the UEFA Elite Club Injury Study agree. Muscle injuries rise about 27% to 32% after short rest, with tight intervals. Total injuries barely move: 9% in the 2013 paper, and no difference at all in 2018 across 133,170 match observations. The single-club studies are scarier, at 3.1 and 6.2 times, and much noisier. Read them as warning lights, not estimates.</p>
+<p>The muscle signal shows up in the long run too. Hamstrings went from 12% to 24% of all injuries over 21 seasons, and from 10% to 20% of days lost (Ekstrand and colleagues, 2023). Meanwhile overall injury incidence at elite clubs fell about 3% a season from 2000-01 to 2018-19. Medicine is winning on volume and losing on speed.</p>
+<p>And the two injuries that started all this? ACLs are weak evidence for a fatigue story. In 369 ACL injuries on video, 24% happened in a player’s first 15 minutes on the pitch and 67% within 45 (Buckthorpe and colleagues, 2025). A separate 2026 study of 272 ruptures across the top five leagues also found most in the first 15 minutes. Kvaratskhelia’s came from a 59th-minute collision, Doué’s in the 39th minute while shielding the ball. Neither proves overload, and without the club’s load data neither disproves it.</p>
+<p>The warning itself is two decades old, by the way. At the 2002 World Cup, 23 of the 38 players from top European clubs who’d averaged more than a match a week in the last 10 weeks of the season (60%) got injured or underperformed (Ekstrand and colleagues, 2004).</p>
+<div class="callout highlight">
+<p class="callout-label">In quant terms</p>
+<p>The signal sits in one sector, not the index. Test “congestion against all injuries” and you’ll find almost nothing and conclude there’s no effect. Test “short rest against muscle injuries” and it’s there in every large sample. Pick the wrong benchmark and you’ll reject a real factor.</p>
+</div>
+
+<h2 id="severity"><span class="sec">&sect; 8</span>Injuries Aren’t More Frequent. They’re Longer.</h2>
+<p>Howden, an insurance broker, tracks every injury in Europe’s top five leagues and the wages paid while players are out. Its five-season series tells the same story as the science.</p>
+<div class="figure">
+<svg viewBox="0 0 640 274" role="img" aria-label="Howden injury index, top five leagues, 2020-21 to 2024-25. Injuries flat at about 4,400 to 5,000 a season. Average days out per injury rose from 16.7 to 21.7. Wage cost rose from 525 to 676 million euros, peaking at 837.">
+<text class="f-t f-cap" x="16" y="18">INJURIES</text>
+<text class="f-t" x="16" y="36">+1% over five seasons</text>
+<rect class="ch-f-id" x="23.6" y="123.2" width="24" height="112.8"><title>20-21: 4,420</title></rect>
+<text class="ch-txt f-tiny" x="35.6" y="117.2" text-anchor="middle">4,420</text>
+<text class="ch-txt f-small" x="35.6" y="252" text-anchor="middle">20-21</text>
+<rect class="ch-f-id" x="62.8" y="108.9" width="24" height="127.1"><title>21-22: 4,981</title></rect>
+<text class="ch-txt f-tiny" x="74.8" y="102.9" text-anchor="middle">4,981</text>
+<text class="ch-txt f-small" x="74.8" y="252" text-anchor="middle">21-22</text>
+<rect class="ch-f-id" x="102.0" y="126.0" width="24" height="110.0"><title>22-23: 4,310</title></rect>
+<text class="ch-txt f-tiny" x="114.0" y="120.0" text-anchor="middle">4,310</text>
+<text class="ch-txt f-small" x="114.0" y="252" text-anchor="middle">22-23</text>
+<rect class="ch-f-id" x="141.2" y="123.0" width="24" height="113.0"><title>23-24: 4,429</title></rect>
+<text class="ch-txt f-tiny" x="153.2" y="117.0" text-anchor="middle">4,429</text>
+<text class="ch-txt f-small" x="153.2" y="252" text-anchor="middle">23-24</text>
+<rect class="ch-f-id" x="180.4" y="122.3" width="24" height="113.7"><title>24-25: 4,456</title></rect>
+<text class="ch-txt f-tiny" x="192.4" y="116.3" text-anchor="middle">4,456</text>
+<text class="ch-txt f-small" x="192.4" y="252" text-anchor="middle">24-25</text>
+<line class="ch-axis" x1="16" x2="212" y1="236" y2="236"/>
+<text class="f-t f-cap f-red" x="224" y="18">DAYS OUT PER INJURY</text>
+<text class="f-t" x="224" y="36">+30% over five seasons</text>
+<rect class="ch-f-on" x="231.6" y="146.7" width="24" height="89.3"><title>20-21: 16.7</title></rect>
+<text class="ch-txt f-tiny" x="243.6" y="140.7" text-anchor="middle">16.7</text>
+<text class="ch-txt f-small" x="243.6" y="252" text-anchor="middle">20-21</text>
+<rect class="ch-f-on" x="270.8" y="142.9" width="24" height="93.1"><title>21-22: 17.4</title></rect>
+<text class="ch-txt f-tiny" x="282.8" y="136.9" text-anchor="middle">17.4</text>
+<text class="ch-txt f-small" x="282.8" y="252" text-anchor="middle">21-22</text>
+<rect class="ch-f-on" x="310.0" y="109.8" width="24" height="126.2"><title>22-23: 23.6</title></rect>
+<text class="ch-txt f-tiny" x="322.0" y="103.8" text-anchor="middle">23.6</text>
+<text class="ch-txt f-small" x="322.0" y="252" text-anchor="middle">22-23</text>
+<rect class="ch-f-on" x="349.2" y="108.9" width="24" height="127.1"><title>23-24: 23.8</title></rect>
+<text class="ch-txt f-tiny" x="361.2" y="102.9" text-anchor="middle">23.8</text>
+<text class="ch-txt f-small" x="361.2" y="252" text-anchor="middle">23-24</text>
+<rect class="ch-f-on" x="388.4" y="119.9" width="24" height="116.1"><title>24-25: 21.7</title></rect>
+<text class="ch-txt f-tiny" x="400.4" y="113.9" text-anchor="middle">21.7</text>
+<text class="ch-txt f-small" x="400.4" y="252" text-anchor="middle">24-25</text>
+<line class="ch-axis" x1="224" x2="420" y1="236" y2="236"/>
+<text class="f-t f-cap" x="432" y="18">WAGE COST, €M</text>
+<text class="f-t" x="432" y="36">+29% over five seasons</text>
+<rect class="ch-f-id" x="439.6" y="156.3" width="24" height="79.7"><title>20-21: 525</title></rect>
+<text class="ch-txt f-tiny" x="451.6" y="150.3" text-anchor="middle">525</text>
+<text class="ch-txt f-small" x="451.6" y="252" text-anchor="middle">20-21</text>
+<rect class="ch-f-id" x="478.8" y="141.4" width="24" height="94.6"><title>21-22: 623</title></rect>
+<text class="ch-txt f-tiny" x="490.8" y="135.4" text-anchor="middle">623</text>
+<text class="ch-txt f-small" x="490.8" y="252" text-anchor="middle">21-22</text>
+<rect class="ch-f-id" x="518.0" y="116.6" width="24" height="119.4"><title>22-23: 786</title></rect>
+<text class="ch-txt f-tiny" x="530.0" y="110.6" text-anchor="middle">786</text>
+<text class="ch-txt f-small" x="530.0" y="252" text-anchor="middle">22-23</text>
+<rect class="ch-f-id" x="557.2" y="108.9" width="24" height="127.1"><title>23-24: 837</title></rect>
+<text class="ch-txt f-tiny" x="569.2" y="102.9" text-anchor="middle">837</text>
+<text class="ch-txt f-small" x="569.2" y="252" text-anchor="middle">23-24</text>
+<rect class="ch-f-id" x="596.4" y="133.3" width="24" height="102.7"><title>24-25: 676</title></rect>
+<text class="ch-txt f-tiny" x="608.4" y="127.3" text-anchor="middle">676</text>
+<text class="ch-txt f-small" x="608.4" y="252" text-anchor="middle">24-25</text>
+<line class="ch-axis" x1="432" x2="628" y1="236" y2="236"/>
+</svg>
+      <p class="fig-cap">Figure 7. Top five leagues, domestic matches, per season, from Howden’s 2024/25 Men’s European Football Injury Index. Howden’s counts include COVID-19 absences. Five-season totals: 22,596 injuries and €3.45bn in wages paid to injured players.</p>
+    </div>
+<p>Multiply the count by the average layoff to get implied days lost, then split the change in logs:</p>
+<div class="eq">
+  <div class="eq-tex">\underbrace{\ln\frac{D_{24/25}}{D_{20/21}}}_{0.271} \;=\; \underbrace{\ln\frac{N_{24/25}}{N_{20/21}}}_{0.008} \;+\; \underbrace{\ln\frac{\bar{d}_{24/25}}{\bar{d}_{20/21}}}_{0.262}</div>
+  <span class="eq-num">(6)</span>
+</div>
+<p class="eq-note"><span class="m">N</span> is the injury count, <span class="m">\bar{d}</span> average days out per injury and <span class="m">D = N\bar{d}</span> implied days lost, which rose from about 73,800 to 96,700.</p>
+<p>About 97% of the rise in days lost comes from longer layoffs and 3% from more injuries. That’s exactly what you’d expect if congestion mostly shows up as muscle injuries, which cost weeks rather than days.</p>
+<p>One caution if you go quoting Howden. Its 2023-24 edition reported injury counts up 37% from 2020-21. The 2025 edition restates the series with COVID-19 absences included, and the count is flat. Quants will recognise this as the point-in-time problem: revised history can tell a different story from the one people were quoting at the time. Compare within one vintage.</p>
+<p>The money is real. Wages paid to injured players came to €3.45bn over five seasons, €1.38bn of it in the Premier League, and the wage cost per injury went from about €119k to €152k. Meanwhile the 2025 Club World Cup paid out a $1bn prize fund and UEFA’s club competitions bring in about €4.4bn a season. The organiser books the revenue. The clubs pay the injured players. That’s an externality, and nothing in the current setup prices it.</p>
+
+<h2 id="verdict"><span class="sec">&sect; 9</span>Scoring the Debate</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>The claim</th><th>Verdict</th><th>Why</th></tr>
+</thead>
+<tbody>
+<tr><td>Today’s players play too many matches</td><td>Partly</td><td>True for club-and-country regulars above FIFPRO’s 55-appearance ceiling; rotation keeps most others below it</td></tr>
+<tr><td>The legends played more</td><td>Per match, yes</td><td>82 to 88 minutes per league appearance against 53 to 56, but today’s workhorses beat any legend’s season</td></tr>
+<tr><td>The legends were never subbed off</td><td>No</td><td>Ronaldo finished 20 of 31 league starts in 2006-07, Figo 25 of 32 in 1999-2000</td></tr>
+<tr><td>60 minutes now equal 90 then</td><td>For sprinting</td><td>An hour at the 2012-13 sprint rate matches a full 2006-07 match; total distance is flat</td></tr>
+<tr><td>Congestion causes injuries</td><td>For muscle injuries</td><td>Rate ratios of 1.27 to 1.32 after short rest; total injury rates barely move</td></tr>
+<tr><td>Players get no proper rest</td><td>Yes</td><td>About three weeks off against a recommended 28 plus 28 days</td></tr>
+<tr><td>Young players are overexposed</td><td>Yes, and rising</td><td>Bellingham’s senior minutes before 20 were 17 times Beckham’s</td></tr>
+<tr><td>The two ACLs prove overload</td><td>No</td><td>ACLs cluster early in playing time, and one was a collision</td></tr>
+</tbody>
+</table>
+</div>
+<p>Judged by appearances, the nostalgia camp wins. Judged by load per minute, recovery and age at exposure, the overload camp wins, and those are the measures the injury evidence points to. The overload side has the right conclusion for partly the wrong reasons.</p>
+
+<h2 id="limits"><span class="sec">&sect; 10</span>What This Can’t Tell You</h2>
+<ul>
+<li><strong>Tracking data is directional across eras.</strong> Barnes reports per-player means from one provider; Allen reports team totals from two providers calibrated to each other. Team totals since 2015 partly reflect fresher substitutes, so per-player rises may be smaller.</li>
+<li><strong>Minute conventions differ.</strong> FBref counts a full match as 90; FIFPRO counts added time, which lifts modern totals by several percent.</li>
+<li><strong>Most of this is observational.</strong> The strongest signal links short recovery to muscle injury. Travel and season totals show association only.</li>
+<li><strong>Some sources have a side.</strong> FIFPRO is a players’ union and Howden sells insurance. We used their numbers where peer-reviewed research points the same way.</li>
+<li><strong>Two ACLs are two data points.</strong> Nothing here says what caused either of them.</li>
+<li><strong>The fatigue model is a toy.</strong> It’s there to show the shape of the problem, not to estimate anyone’s recovery.</li>
+</ul>
+
+<h2 id="club"><span class="sec">&sect; 11</span>What We’d Tell a Club</h2>
+<p>Stop counting appearances. What breaks players is intense minutes on short rest, starting young, with no real summer. That’s measurable, so manage it.</p>
+<ol class="takeaways">
+<li>Track a rolling load score built from high-speed running, sprints, travel and days of rest, with thresholds per player. Not matches played.</li>
+<li>After any tournament, protect 28 days off and 28 days of retraining, and stagger returns instead of restarting the whole squad together.</li>
+<li>Spend squad depth where sprint demand rose most: wingers and full-backs, with planned 60-plus-30 splits.</li>
+<li>Cap senior exposure for under-19s and avoid back-to-back two-match weeks for teenagers.</li>
+<li>Treat warm-ups, and substitutes’ re-warm-ups, as ACL prevention, since ACLs cluster early in playing time.</li>
+</ol>
+<p>And for the people who write the calendar: the 72-hour gap and 21-day break that FIFA agreed with several unions in July 2025 are still a consensus, not a rule. Making them binding is the cheapest fix on the table.</p>
+<p>Every figure here was checked against its primary source and, where one exists, a second independent source or a recomputation from its parts. Of 29 key figures, 16 were confirmed that way, 7 rest on a single source, and one was corrected on the way (Howden’s under-21 rise is in minutes, not matches).</p>
+
+
+  </div>
+
+
+</div>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var btn = document.getElementById('theme-toggle');
+    var icon = document.getElementById('toggle-icon');
+    var lbl = document.getElementById('toggle-label');
+    function apply(t) {
+      root.setAttribute('data-theme', t);
+      try { localStorage.setItem('bb-theme', t); } catch (e) {}
+      icon.textContent = t === 'dark' ? '\u25d1' : '\u25d0';
+      lbl.textContent = t === 'dark' ? 'Light' : 'Dark';
+    }
+    apply(root.getAttribute('data-theme') || 'light');
+    btn.addEventListener('click', function () {
+      apply(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+  })();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script>
+  (function () {
+    if (!window.katex) return;
+    var boxes = Array.prototype.slice.call(document.querySelectorAll('.eq-tex'));
+    boxes.forEach(function (el) {
+      try { katex.render(el.textContent, el, { displayMode: true, throwOnError: false }); } catch (e) {}
+    });
+    document.querySelectorAll('.m').forEach(function (el) {
+      try { katex.render(el.textContent, el, { displayMode: false, throwOnError: false }); } catch (e) {}
+    });
+    /* keep every equation on one line: shrink step by step on narrow screens, scroll if still too wide */
+    function fit() {
+      boxes.forEach(function (el) {
+        var k = el.querySelector('.katex');
+        if (!k) return;
+        k.style.fontSize = '';
+        var base = parseFloat(getComputedStyle(k).fontSize);
+        var size = base;
+        var guard = 0;
+        while (el.scrollWidth > el.clientWidth + 1 && size > base * 0.6 && guard < 40) {
+          size = size * 0.96;
+          k.style.fontSize = size + 'px';
+          guard += 1;
+        }
+      });
+    }
+    fit();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    var timer;
+    window.addEventListener('resize', function () { clearTimeout(timer); timer = setTimeout(fit, 120); });
+  })();
+</script>
+<script>
+  /* fatigue carry-over widget: each match adds one unit, which decays with the chosen half-life */
+  (function () {
+    var gap = document.getElementById('fw-gap'), half = document.getElementById('fw-half');
+    if (!gap || !half) return;
+    var X0 = 46, X1 = 620, Y0 = 200, YS = 54, T = 42;
+    function carry(dt, h) { var r = Math.pow(2, -dt / h); return r / (1 - r); }
+    function path(dt, h) {
+      var d = '', step = 0.05, t, k, f, first = true;
+      for (t = 0; t <= T + 1e-9; t += step) {
+        f = 0;
+        for (k = 0; k * dt <= t + 1e-9; k++) { f += Math.pow(2, -(t - k * dt) / h); }
+        var x = X0 + t / T * (X1 - X0), y = Y0 - Math.min(f, 3.3) * YS;
+        d += (first ? 'M' : 'L') + x.toFixed(1) + ' ' + y.toFixed(1);
+        first = false;
+      }
+      return d;
+    }
+    function update() {
+      var dt = +gap.value, hh = +half.value, h = hh / 24;
+      document.getElementById('fw-gap-out').textContent = dt;
+      document.getElementById('fw-half-out').textContent = hh;
+      document.getElementById('fw-line').setAttribute('d', path(dt, h));
+      document.getElementById('fw-ref').setAttribute('d', path(6, h));
+      document.getElementById('fw-n').textContent = Math.ceil(T / dt);
+      var c = carry(dt, h), c6 = carry(6, h);
+      document.getElementById('fw-carry').textContent = (c * 100).toFixed(c < 0.1 ? 1 : 0) + '%';
+      document.getElementById('fw-mult').textContent = (c / c6).toFixed(1) + '×';
+    }
+    gap.addEventListener('input', update);
+    half.addEventListener('input', update);
+    update();
+  })();
+</script>
+</body>
+</html>
